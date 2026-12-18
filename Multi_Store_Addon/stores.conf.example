@@ -1,0 +1,52 @@
+# stores.conf - the ONLY file you fill by hand. Copy it to stores.conf, edit, then run:
+#   python3 add_stores.py <project_folder>
+# One [store.CODE] block per store. CODE = 2-6 capital letters / digits (it becomes the tag [CODE] in test cases, run logs and bugs).
+# Exactly one store has reference = yes (the store where common logic is tested in full).
+# Empty or missing values are not a problem: the script leaves a visible marker that check_setup.sh reports.
+# These are EXAMPLE values - replace them. Write every value as one short line.
+
+[common]
+# Magento admin is shared by all stores (one codebase)
+int_admin_url  = https://int-admin.example.com
+stg_admin_url  = https://stg-admin.example.com
+prod_admin_url =
+
+[store.S1]
+name        = Store One
+reference   = yes
+locale      = fi-FI
+currency    = EUR
+int_url     = https://int.store1.example.com
+stg_url     = https://stg.store1.example.com
+prod_url    = https://www.store1.example.com
+test_email  = qa+s1NN@example.com
+payment     = card, invoice
+delivery    = courier, pickup point
+design      = reference design
+admin_scope = Store One / Store One View
+
+[store.S2]
+name        = Store Two
+locale      = sv-SE
+currency    = SEK
+int_url     = https://int.store2.example.com
+stg_url     = https://stg.store2.example.com
+prod_url    = https://www.store2.example.com
+test_email  = qa+s2NN@example.com
+payment     = card
+delivery    = courier
+design      = different header banner, own footer links
+admin_scope = Store Two / Store Two View
+
+[store.S3]
+name        = Store Three
+locale      = et-EE
+currency    = EUR
+int_url     = https://int.store3.example.com
+stg_url     = https://stg.store3.example.com
+prod_url    = https://www.store3.example.com
+test_email  = qa+s3NN@example.com
+payment     = card, bank link
+delivery    = parcel locker
+design      = same as reference
+admin_scope = Store Three / Store Three View

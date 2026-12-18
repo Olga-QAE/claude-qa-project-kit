@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Checks that the project setup is complete. Usage: bash check_setup.sh [--quiet]
+# --quiet: print only problems (used by Claude at session start). Exit code 1 if anything is wrong.
+cd "$(dirname "$0")" || exit 1
+Q=0; [ "${1:-}" = "--quiet" ] && Q=1
+PREFIX=""; KEY=""
+[ -f .claude/setup.info ] && . .claude/setup.info
+problems=0; out=""
+add(){ out+="$1"$'\n'; problems=$((problems+1)); }
+
+# 1. unfilled setup markers (two at-signs followed by a capital letter)
+m=$(grep -rnI --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh -E '@@[A-Z]' CLAUDE.md AGENTS.md README.md .claude 00_Templates 01_Knowledge_Base 02_Tasks 03_TestRail/README.md 2>/dev/null | cut -c1-170)
+if [ -n "$m" ]; then add "UNFILLED MARKERS ($(echo "$m" | wc -l | tr -d ' ')) — replace each with your real value:"; out+="$m"$'\n'; fi
+
+# 2. template leftovers (the generic project name / prefix must be gone)
+l=$(grep -rnI --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh -E "P""RJ|pr""j-" CLAUDE.md .claude 00_Templates 01_Knowledge_Base 03_TestRail/README.md 2>/dev/null | cut -c1-140)
+[ -n "$l" ] && { add "TEMPLATE LEFTOVERS (generic placeholder name still present):"; out+="$l"$'\n'; }
+
+# 3. agents and skills: names match files and start with the project prefix
+if [ -n "$PREFIX" ]; then
+  for f in .claude/agents/*.md; do [ -e "$f" ] || continue
+    n=$(sed -n 's/^name: *\([^ #]*\).*/\1/p' "$f" | head -1); b=$(basename "$f" .md)
+    [ "$n" = "$b" ] || add "AGENT NAME MISMATCH: $f has name '$n' (file name '$b')"
+    case "$b" in "$PREFIX"-*) ;; *) add "AGENT PREFIX: $f does not start with '$PREFIX-' (copied from another project?)";; esac
+  done
+  for d in .claude/skills/*/; do [ -d "$d" ] || continue
+    b=$(basename "$d"); n=$(sed -n 's/^name: *\([^ #]*\).*/\1/p' "$d/SKILL.md" 2>/dev/null | head -1)
+    [ -f "$d/SKILL.md" ] || add "SKILL WITHOUT SKILL.md: $d"
+    [ "$n" = "$b" ] || add "SKILL NAME MISMATCH: $d has name '$n'"
+    case "$b" in "$PREFIX"-*) ;; *) add "SKILL PREFIX: $d does not start with '$PREFIX-'";; esac
+  done
+fi
+
+# 4. backup copies in sync with .claude
+if [ -d 00_Templates/Claude_Setup ]; then
+  diff -rq .claude/agents 00_Templates/Claude_Setup/agents >/dev/null 2>&1 || add "OUT OF SYNC: .claude/agents differs from 00_Templates/Claude_Setup/agents (copy one over the other)"
+  diff -rq .claude/skills 00_Templates/Claude_Setup/skills >/dev/null 2>&1 || add "OUT OF SYNC: .claude/skills differs from 00_Templates/Claude_Setup/skills"
+fi
+
+# 5. TestRail baseline present (warning only, does not fail the check)
+warn=""
+ls 03_TestRail/raw_export/* 2>/dev/null | grep -qv PUT_TESTRAIL || warn+="NOTE: 03_TestRail/raw_export/ has no export yet"$'\n'
+[ -f 03_TestRail/Case_Index.tsv ] || warn+="NOTE: 03_TestRail/Case_Index.tsv not built yet (python3 _generator/build_index.py ...)"$'\n'
+
+if [ $problems -gt 0 ]; then
+  echo "SETUP INCOMPLETE — $problems problem(s):"; printf '%s' "$out"; [ -n "$warn" ] && printf '%s' "$warn"; exit 1
+fi
+[ $Q -eq 1 ] || { echo "SETUP OK — no unfilled markers, names and copies consistent."; [ -n "$warn" ] && printf '%s' "$warn"; }
+exit 0

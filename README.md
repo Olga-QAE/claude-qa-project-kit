@@ -1,0 +1,71 @@
+# Claude QA Project Setup Kit
+
+A ready-made folder structure, rules, skills and helper agents for running a **QA project with Claude** (Claude desktop app, Cowork or Claude Code) when you do **not** have Jira / Confluence / TestRail connections. You paste ticket text into the chat; Claude keeps the project memory in files.
+
+## What is inside
+
+| Path | Purpose |
+|---|---|
+| `init_project.sh` | Creates a new project folder from the starter kit in one command |
+| `starter_kit/` | The template: `CLAUDE.md` rules, skills, agents, knowledge base, task folders, TestRail index generator |
+| `GUIDE_Setting_Up_a_QA_Claude_Project.md` | Full guide: the idea, setup, daily workflow, checks |
+| `Multi_Store_Addon/` | Optional add-on for projects with several stores / sites on one codebase |
+| `tools/validate_skills.py` | Checks skills, agents and paths of the kit (runs in GitHub Actions; run it before every release: `python3 -I tools/validate_skills.py`) |
+| `Token_Optimization_Skill/` | Two optional skills for **existing** projects: `project-token-optimization` (bring a folder to the kit layout) and `harness-audit` (fine-tune old rules). See its README |
+
+## Quick start
+
+1. Get the repository: **Code → Download ZIP** and unzip, or clone it:
+   ```bash
+   git clone https://github.com/Olga-QAE/claude-qa-project-kit.git
+   cd claude-qa-project-kit
+   ```
+   (After a ZIP download the folder is called `claude-qa-project-kit-main`.)
+2. Create your project (run `bash init_project.sh` without arguments to see usage):
+   ```bash
+   bash init_project.sh ~/Documents/Claude/ACME ACME acme "Acme Shop"
+   ```
+   Answer the questions with short one-line values (press Enter to skip any).
+3. Check the result until it reports `SETUP OK`:
+   ```bash
+   cd ~/Documents/Claude/ACME && bash check_setup.sh
+   ```
+4. Open the new project folder in Claude and follow section 4 onward of the guide.
+
+## Multi-store add-on (optional)
+
+See `Multi_Store_Addon/README.md`. Copy `stores.conf.example` to `stores.conf`, fill it in, run `add_stores.py` with `--dry-run` first.
+
+## Existing projects (optional)
+
+See `Token_Optimization_Skill/README.md`: skills that audit an older project folder, move it to the layout of `starter_kit/`, and fine-tune old rules.
+
+## Requirements
+
+- macOS or Linux with `bash` and `python3`. Windows: not tested, use WSL.
+- Claude desktop app, Cowork or Claude Code.
+- A way to download the repository (ZIP or `git clone`).
+
+## About this kit
+
+A personal attempt to make manual testing with Claude a bit easier, based on my own experience as a QA lead. It is **not** a silver bullet and not a ready-made standard: it may not fit your process and will need adapting. Use it freely (MIT license).
+
+Feedback is welcome: open an issue and tell me what works and what does not.
+
+## Security: what this repository contains and what must never be added
+
+It contains only a **template**: rules, skills, agents and empty examples. It has no project data, no real URLs and no credentials.
+
+Your real project folder (created by `init_project.sh`) will hold client specs, TestRail exports and test accounts. Do **not** commit it here or to any shared repository.
+
+Never put into this repository, the chat with Claude or any project file: passwords, tokens, API keys, `.env` files, MCP client config files, real customer data, real store URLs (`stores.conf` is ignored by `.gitignore`). Test credentials belong in a local `.env` (denied for reading in `.claude/settings.json`).
+
+Before you publish an update, run `python3 -I tools/validate_skills.py` and search your changes for names of clients, e-mails and URLs.
+
+## Updates
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
