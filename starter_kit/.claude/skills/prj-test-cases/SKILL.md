@@ -1,0 +1,37 @@
+---
+name: prj-test-cases
+description: PRJ QA: use before writing test cases or a checklist for a PRJ task or epic — check coverage in the downloaded TestRail export, classify Reuse/Update/New, write the cases and the TestRail Delta CSV for manual import.
+---
+# PRJ — test cases and checklists
+
+All files in English. There is NO TestRail connection: the downloaded export in `03_TestRail/raw_export/` is the baseline.
+Nothing is added to TestRail by Claude — the user imports `PRJ-XXX_TestRail_Delta.csv` manually.
+
+## 1. Inputs
+- `02_Tasks/PRJ-XXX_<Name>/INPUT_Jira.md` (description, acceptance criteria, last 5 comments). Missing → ask the user to paste the Jira text in the chat; save it yourself (skill `prj-task-wrapup`, section 2).
+- KB files for the area (`01_Knowledge_Base/_KB_MAP.md`).
+
+## 2. Check existing coverage first (mandatory)
+Folder: `03_TestRail/`. If the cases are written by subagent `prj-qa-writer`, skip this section: the subagent does it.
+1. `Coverage_Map.md` — do not read whole. Read the top (usage, conventions), then `grep -n -i "<PRJ-XXX|keyword|section>"`.
+2. `grep -i "<keyword|PRJ-XXX|section>" Case_Index.tsv` (columns: Section, Title, Priority, Tickets, ID). Never load `raw_export/*` in full.
+   Open full steps only for the few matches: `grep -i -A3 "<title>" raw_export/<file>.csv`.
+3. Classify each planned case: **Reuse** (cite section + title / ID), **Update** (what changes), **New** (the gap).
+   State the counts (Reuse N / Update N / New N).
+
+## 3. Write the cases
+- Format: `01_Knowledge_Base/QA_Standards/QA_Artifacts_Bug_Report_Test_Case_Checklists.md` (test case section only).
+- Fields: ID, Title, Preconditions, Test Data, Steps, Expected, Postconditions.
+- Content rules:
+  - Never verify an integration only by "record exists": check lines, prices, discounts, taxes, shipping, statuses, duplicates, downstream documents.
+  - Add regression checks for critical flows touched: @@CRITICAL_FLOWS@@.
+  - State which spec each expected result is based on; if specs disagree, add an open question and note it for `Known_Conflicts.md`.
+- In-scope cases (acceptance criteria + Jira comments) and "Additional findings / questions" are separate sections.
+
+## 4. Files (task folder `02_Tasks/PRJ-XXX_<Short_Name>/`)
+- `PRJ-XXX_<Topic>_Test_Cases.xlsx` (or `_Checklist.xlsx`) — human-readable cases with a Reuse/Update/New column.
+- `PRJ-XXX_TestRail_Delta.csv` — only New / Update cases, UTF-8 with BOM, **exact column order from `03_TestRail/README.md` → "Import column order"**.
+  Update rows: keep the section + title of the existing case and add the existing case ID in References/Notes.
+- List in the reply what the user must do: import the Delta manually (steps in `03_TestRail/README.md`).
+After a feature reaches PROD: propose moving its cases from the "feature" run set to regression (a new Delta with the changed field).
+When done, run skill `prj-task-wrapup`.
