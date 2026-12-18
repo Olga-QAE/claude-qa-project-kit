@@ -1,0 +1,14 @@
+# macOS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+
+# Real project data must never be committed
+Multi_Store_Addon/stores.conf
+starter_kit/03_TestRail/raw_export/*
+!starter_kit/03_TestRail/raw_export/PUT_TESTRAIL_EXPORT_HERE.txt
+*.env
