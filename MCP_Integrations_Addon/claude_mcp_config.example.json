@@ -1,0 +1,29 @@
+{
+  "_note": "TEMPLATE ONLY. Put the real file in your own Claude config on your computer, never in a repository. Check variable names in the README of the server version you install.",
+  "mcpServers": {
+    "mcp-atlassian": {
+      "command": "uvx",
+      "args": ["mcp-atlassian"],
+      "env": {
+        "JIRA_URL": "https://<your-company>.atlassian.net",
+        "JIRA_USERNAME": "<your-email>",
+        "JIRA_API_TOKEN": "<your-jira-token>",
+        "CONFLUENCE_URL": "https://<your-company>.atlassian.net/wiki",
+        "CONFLUENCE_USERNAME": "<your-email>",
+        "CONFLUENCE_API_TOKEN": "<your-confluence-token>",
+        "READ_ONLY_MODE": "true"
+      }
+    },
+    "testrail": {
+      "command": "npx",
+      "args": ["-y", "@uarlouski/testrail-mcp-server@latest"],
+      "env": {
+        "TESTRAIL_INSTANCE_URL": "https://<your-company>.testrail.io",
+        "TESTRAIL_USERNAME": "<your-email>",
+        "TESTRAIL_API_KEY": "<your-testrail-api-key>",
+        "TESTRAIL_ALLOW_WRITE_OPERATIONS": "false",
+        "TESTRAIL_ALLOW_DELETE_OPERATIONS": "false"
+      }
+    }
+  }
+}

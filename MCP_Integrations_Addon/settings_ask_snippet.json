@@ -1,0 +1,23 @@
+{
+  "_note": "Merge into .claude/settings.json of your project. Tool names are examples: check the exact names of your servers (Claude Code: /mcp). Keep the existing deny rules.",
+  "permissions": {
+    "ask": [
+      "mcp__mcp-atlassian__jira_create_issue",
+      "mcp__mcp-atlassian__jira_update_issue",
+      "mcp__mcp-atlassian__jira_add_comment",
+      "mcp__mcp-atlassian__jira_transition_issue",
+      "mcp__mcp-atlassian__confluence_create_page",
+      "mcp__mcp-atlassian__confluence_update_page",
+      "mcp__mcp-atlassian__confluence_delete_page",
+      "mcp__testrail__add_case",
+      "mcp__testrail__update_case",
+      "mcp__testrail__update_cases",
+      "mcp__testrail__add_results",
+      "mcp__testrail__add_results_for_cases",
+      "mcp__testrail__add_attachment",
+      "mcp__testrail__mutate_run",
+      "mcp__testrail__mutate_section",
+      "mcp__testrail__mutate_suite"
+    ]
+  }
+}
