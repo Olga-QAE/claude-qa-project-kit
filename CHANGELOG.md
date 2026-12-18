@@ -8,6 +8,11 @@ All notable changes to this project are listed here, newest first.
 - README: correct folder name after `git clone` / ZIP download; added Access and Security sections; Windows note.
 - Guide: quick start no longer refers to a local folder name and always uses `bash init_project.sh`.
 
+## [1.4.0] - 2026-12-18
+
+### Added
+- `MCP_Integrations_Addon/`: optional guide to connect Jira / Confluence (mcp-atlassian) and TestRail to Claude read-only; config template with placeholders and an ask-before-write `permissions.ask` snippet.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added

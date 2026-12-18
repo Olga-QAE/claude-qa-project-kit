@@ -11,6 +11,7 @@ A ready-made folder structure, rules, skills and helper agents for running a **Q
 | `GUIDE_Setting_Up_a_QA_Claude_Project.md` | Full guide: the idea, setup, daily workflow, checks |
 | `Multi_Store_Addon/` | Optional add-on for projects with several stores / sites on one codebase |
 | `tools/validate_skills.py` | Checks skills, agents and paths of the kit (runs in GitHub Actions; run it before every release: `python3 -I tools/validate_skills.py`) |
+| `MCP_Integrations_Addon/` | Optional: connect Jira / Confluence (mcp-atlassian) and TestRail to Claude **read-only**, with ask-before-write rules and a config template (placeholders only) |
 | `Token_Optimization_Skill/` | Two optional skills for **existing** projects: `project-token-optimization` (bring a folder to the kit layout) and `harness-audit` (fine-tune old rules). See its README |
 
 ## Quick start
@@ -35,6 +36,10 @@ A ready-made folder structure, rules, skills and helper agents for running a **Q
 ## Multi-store add-on (optional)
 
 See `Multi_Store_Addon/README.md`. Copy `stores.conf.example` to `stores.conf`, fill it in, run `add_stores.py` with `--dry-run` first.
+
+## Jira / TestRail connection (optional)
+
+See `MCP_Integrations_Addon/README.md`: step-by-step setup of read-only access, where the tokens must live (never in the repository) and how to test it.
 
 ## Existing projects (optional)
 
