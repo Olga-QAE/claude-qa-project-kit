@@ -33,6 +33,20 @@ A ready-made folder structure, rules, skills and helper agents for running a **Q
    ```
 4. Open the new project folder in Claude and follow section 4 onward of the guide.
 
+## Knowledge base: the agent does not work from tickets alone
+
+The kit includes a project knowledge base (`starter_kit/01_Knowledge_Base/`) that Claude reads together with the ticket:
+
+| File | What it holds |
+|---|---|
+| `_KB_MAP.md` | Map "topic -> file", so Claude opens only what the task needs |
+| `Source_Index.md` | Index of your specifications and their local copies |
+| `QA_Standards/` | Test case, bug report and comment formats, Definition of Done |
+| `Known_Conflicts.md` | Known contradictions between specifications |
+| `Test_Strategy.md` | One-page test strategy template |
+
+For every task the ticket text goes into `INPUT_Jira.md`, and the agents `prj-spec-reader` and `prj-risk-analyst` compare it with the relevant knowledge base files. They list differences and open questions instead of guessing. You fill the knowledge base with your own specifications; nothing is imported automatically (Jira and Confluence can be connected read-only through `MCP_Integrations_Addon/`). Details: the `01_Knowledge_Base` chapter of the guide.
+
 ## Multi-store add-on (optional)
 
 See `Multi_Store_Addon/README.md`. Copy `stores.conf.example` to `stores.conf`, fill it in, run `add_stores.py` with `--dry-run` first.
