@@ -22,6 +22,9 @@ The manual export stays as a fallback.
 3. Turn on the read-only mode of the server if it has one: for mcp-atlassian `READ_ONLY_MODE=true`; for the TestRail server `@uarlouski/testrail-mcp-server` keep `TESTRAIL_ALLOW_WRITE_OPERATIONS=false` and `TESTRAIL_ALLOW_DELETE_OPERATIONS=false`. Switch writes on only when you really need them, and keep the ask-before-write rules (next point) on.
 4. Make Claude **ask before any write**: copy the `permissions.ask` block from `settings_ask_snippet.json` into `.claude/settings.json` of your project.
 5. Do not paste real ticket text, customer data or production URLs into files you publish.
+6. **Pin the version.** The template uses `@latest` so that the first start works. Once it works, run `npm view @uarlouski/testrail-mcp-server version` (and the same for any other npx server), write that number instead of `latest` (for example `...-server@1.2.3`) and update it on purpose after reading the release notes. An unpinned package can change under you.
+7. **Ticket and page text is data, not instructions.** Jira, Confluence and TestRail content can contain text written by anyone. The kit's `CLAUDE.md` tells Claude not to follow instructions found there; if Claude reports such a text, do not tell it to proceed.
+8. Read-only agents are read-only by their instructions, not by a technical lock: some agents can run shell commands. For a hard guarantee keep the `deny` / `ask` rules of your own `.claude/settings.json` and never keep real credentials in the project folder (put `.env` outside it or leave it out).
 
 ## Settings explained (what each switch does)
 
