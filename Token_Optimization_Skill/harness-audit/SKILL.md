@@ -1,6 +1,6 @@
 ---
 name: harness-audit
-description: Use when auditing a project's CLAUDE.md, subagents, skills and settings for patterns that waste tokens (boosters, forced delegation, duplicated rules, small-context habits), then safely fixing wording.
+description: "Use when auditing a project's CLAUDE.md, subagents, skills and settings for patterns that waste tokens (boosters, forced delegation, duplicated rules, small-context habits), then safely fixing wording."
 ---
 
 # Harness audit
