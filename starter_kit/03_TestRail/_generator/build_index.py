@@ -20,22 +20,33 @@ def load(path):
         return [dict(zip(head, ['' if v is None else str(v) for v in r])) for r in rows[1:]]
     return list(csv.DictReader(open(path, encoding='utf-8-sig', newline='')))
 
-rows = load(a.src)
-if not rows: sys.exit('no rows read')
+try:
+    rows = load(a.src)
+except Exception as e:
+    sys.exit(f'ERROR: cannot read {a.src}: {e}')
+if not rows: sys.exit('ERROR: no rows read')
 cols = {c.lower().strip(): c for c in rows[0].keys()}
 def col(*names):
     for n in names:
         if n.lower() in cols: return cols[n.lower()]
 sec_c = a.section_col or col('section hierarchy', 'section'); id_c = col('id', 'case id')
 ti_c = col('title'); pr_c = col('priority'); ty_c = col('type'); rf_c = col('references', 'refs')
-g = lambda r, c: (r.get(c, '') if c else '') or ''
+missing = [n for n, c in (('ID', id_c), ('Title', ti_c)) if not c]
+if missing:
+    sys.exit(f"ERROR: required column(s) not found: {', '.join(missing)}. Columns in the file: {', '.join(rows[0].keys())}. Nothing was written.")
+if not sec_c: print('WARNING: no Section / Section Hierarchy column found; all cases go to the empty section', file=sys.stderr)
+# one line per case: tabs, CR and LF inside any value become spaces (they would break the TSV)
+g = lambda r, c: re.sub(r'[\t\r\n]+', ' ', str(((r.get(c, '') if c else '') or ''))).strip()
+rows = [r for r in rows if g(r, id_c) or g(r, ti_c)]  # drop completely empty rows
+if not rows: sys.exit('ERROR: no non-empty rows (no ID and no Title anywhere). Nothing was written.')
+seen = collections.Counter(g(r, id_c) for r in rows if g(r, id_c))
+dups = sorted(i for i, n in seen.items() if n > 1)
+if dups: print(f"WARNING: duplicate case IDs: {', '.join(dups[:10])}{' ...' if len(dups) > 10 else ''}", file=sys.stderr)
 tick = re.compile(a.ticket_regex)
 def tickets(r): return sorted(set(tick.findall(g(r, rf_c) + ' ' + g(r, ti_c))))
 
-with open(os.path.join(OUT, 'Case_Index.tsv'), 'w', encoding='utf-8') as f:
-    f.write('Section\tTitle\tPriority\tType\tTickets\tID\n')
-    for r in rows:
-        f.write('\t'.join([g(r, sec_c), g(r, ti_c).replace('\t', ' '), g(r, pr_c), g(r, ty_c), ','.join(tickets(r)), g(r, id_c)]) + '\n')
+tsv = 'Section\tTitle\tPriority\tType\tTickets\tID\n' + ''.join(
+    '\t'.join([g(r, sec_c), g(r, ti_c), g(r, pr_c), g(r, ty_c), ','.join(tickets(r)), g(r, id_c)]) + '\n' for r in rows)
 
 sec = collections.OrderedDict()
 for r in rows: sec.setdefault(g(r, sec_c), []).append(r)
@@ -48,8 +59,8 @@ for r in rows:
 out = ['# TestRail coverage map', '',
        f'Generated from `{a.src}`: {len(rows)} cases, {len(sec)} sections. The export is a snapshot — TestRail itself may be newer.', '',
        '## How to use when writing test cases for a task',
-       '1. `grep -n -i "<PRJ-XXX|keyword|section>" Coverage_Map.md` — find related sections / tickets.',
-       '2. `grep -i "<keyword|ticket|section>" Case_Index.tsv` (columns: Section, Title, Priority, Type, Tickets, ID). Never read the raw export in full.',
+       '1. `grep -n -E -i "<PRJ-XXX|keyword|section>" Coverage_Map.md` — find related sections / tickets.',
+       '2. `grep -E -i "<keyword|ticket|section>" Case_Index.tsv` (columns: Section, Title, Priority, Type, Tickets, ID). Never read the raw export in full.',
        '3. Open full steps only for the few matches (`grep -i -A3 "<title>" raw_export/<file>`).',
        '4. Classify each planned case: Reuse / Update / New. New cases follow the conventions in `README.md`.', '',
        '## Top-level sections', '', '| Section | Cases |', '|---|---|']
@@ -61,5 +72,11 @@ out += ['', '## Sections', '', '| Section | Cases | Crit/High/Med/Low | Tickets 
 for s, xs in sec.items():
     pc = collections.Counter(g(x, pr_c) for x in xs)
     out.append(f"| {s} | {len(xs)} | {'/'.join(str(pc[p]) for p in P)} | {', '.join(sorted({t for x in xs for t in tickets(x)}))} |")
-open(os.path.join(OUT, 'Coverage_Map.md'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+def atomic_write(name, text):
+    # write to a temp file first, replace the old file only after everything succeeded
+    tmp = os.path.join(OUT, name + '.tmp')
+    with open(tmp, 'w', encoding='utf-8') as fh: fh.write(text)
+    os.replace(tmp, os.path.join(OUT, name))
+atomic_write('Case_Index.tsv', tsv)
+atomic_write('Coverage_Map.md', '\n'.join(out) + '\n')
 print(f'{len(rows)} cases, {len(sec)} sections, {len(tk)} tickets -> Case_Index.tsv, Coverage_Map.md')
