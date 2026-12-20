@@ -73,6 +73,16 @@ if not stores: die('no [store.CODE] blocks in ' + a.conf)
 if not ref: die('mark exactly one store with reference = yes')
 common = {k: one_line(cp.get('common', k, fallback='')) for k in ('int_admin_url', 'stg_admin_url', 'prod_admin_url')}
 
+# an existing registry wins: the reference store is changed there by hand, never silently by a re-run
+_reg_old = os.path.join(root, '01_Knowledge_Base', 'Stores', '_STORES.md')
+if os.path.isfile(_reg_old):
+    _m = re.search(r'Reference store: \*\*([A-Z0-9]{2,6})\*\*', rd(_reg_old))
+    if _m and _m.group(1) != ref:
+        warns.append('stores.conf marks %s as reference, but the registry says %s. The registry wins (%s is used everywhere). '
+                     'To change the reference store edit "Reference store" and the Role column in _STORES.md by hand, then run again.'
+                     % (ref, _m.group(1), _m.group(1)))
+        ref = _m.group(1)
+
 
 # ---------- file helpers ----------
 def backup_dir(): return os.path.join(root, '_Archive_old_versions', 'multistore_addon_' + STAMP)
@@ -169,8 +179,9 @@ if os.path.isfile(reg_path):
     for s in stores:
         if s['code'] in have: continue
         t = add_row(t, H1, row1(s)); t = add_row(t, H2, row2(s))
-    write(REG, t, 'new store rows appended, existing rows untouched')
     all_codes = codes_from(t)
+    t = re.sub(r'One codebase, \d+ stores?\.', 'One codebase, %d stores.' % len(all_codes), t, count=1)
+    write(REG, t, 'new store rows appended, existing rows untouched')
 else:
     shared = ''.join('| %s | %s |\n' % (e, fill(common[k], e + ' admin URL' if e != 'PROD' else 'PROD admin URL or write "none"'))
                      for e, k in (('INT', 'int_admin_url'), ('STG', 'stg_admin_url'), ('PROD', 'prod_admin_url')))
@@ -254,11 +265,17 @@ print('\n'.join(log) if log else 'No changes - already up to date.')
 for w in warns: print('WARNING: ' + w)
 if not DRY:
     if os.path.isdir(backup_dir()): print('Backups of changed files: _Archive_old_versions/multistore_addon_' + STAMP)
+    gen_failed = False
     if os.path.isfile(os.path.join(root, '03_TestRail', 'Case_Index.tsv')):
-        subprocess.call([sys.executable, os.path.join(root, gen)])
+        gr = subprocess.run([sys.executable, os.path.join(root, gen)], capture_output=True, text=True)
+        print((gr.stdout + gr.stderr).strip())
+        if gr.returncode != 0:
+            gen_failed = True
+            print('ERROR: store_coverage.py failed (exit %d) - Store_Coverage.md was NOT updated.' % gr.returncode)
     n = sum(rd(p).count('@@FILL') for p in glob.glob(os.path.join(root, '01_Knowledge_Base', 'Stores', '*.md')))
     print('\nUnfilled values in Stores/*.md: %d (each is marked, check_setup.sh lists them).' % n)
     if os.path.isfile(os.path.join(root, 'check_setup.sh')):
         r = subprocess.run(['bash', 'check_setup.sh', '--quiet'], cwd=root, capture_output=True, text=True)
         out = (r.stdout + r.stderr).strip().split('\n')
         print('check_setup.sh: ' + ('OK' if r.returncode == 0 else 'reports problems (first lines):\n  ' + '\n  '.join(out[:8])))
+    if gen_failed: sys.exit(1)
