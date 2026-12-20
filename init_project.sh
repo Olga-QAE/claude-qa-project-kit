@@ -10,6 +10,8 @@ TARGET="$1"; KEY="$2"; PFX="$3"; NAME="$4"
 KIT="$(cd "$(dirname "$0")" && pwd)/starter_kit"
 [ -d "$KIT" ] || { echo "starter_kit not found next to this script"; exit 1; }
 case "$PFX" in *[!a-z0-9]*|"") echo "prefix must be lowercase letters/digits, e.g. acme"; exit 1;; esac
+printf '%s' "$KEY" | grep -Eq '^[A-Z][A-Z0-9_]+$' || { echo "ticket key must be capital letters/digits/underscore with no spaces, at least 2 characters, e.g. ACME (got: '$KEY')"; exit 1; }
+case "$NAME" in *$'\n'*|"") echo "project name must be one non-empty line"; exit 1;; esac
 if [ -d "$TARGET" ] && [ -n "$(ls -A "$TARGET" 2>/dev/null)" ]; then
   echo "Target $TARGET is not empty — use a new/empty folder (or delete the old test folder first)"; exit 1; fi
 
@@ -72,7 +74,8 @@ find . -depth -name 'prj-*' | while read -r p; do mv "$p" "$(dirname "$p")/${PFX
 
 SED=$(mktemp)
 {
-  echo "s|PRJ_NAME|$(esc "$NAME")|g"; echo "s|PRJ-XXX|$(esc "$KEY")-XXX|g"; echo "s|PRJ-000|$(esc "$KEY")-000|g"
+  # the project name goes in LAST (through a sentinel), so a name that contains "PRJ" or "prj-" is not rewritten again
+  echo "s|PRJ_NAME|ZZSETUPNAMEZZ|g"; echo "s|PRJ-XXX|$(esc "$KEY")-XXX|g"; echo "s|PRJ-000|$(esc "$KEY")-000|g"
   echo "s|prj-|$(esc "$PFX")-|g"; echo "s|PRJ|$(esc "$KEY")|g"
   [ -n "$STACK" ] && echo "s|@@STACK@@|$(esc "$STACK")|g"
   [ -n "$LANGV" ] && echo "s|@@LANG@@|$(esc "$LANGV")|g"
@@ -84,13 +87,15 @@ SED=$(mktemp)
   [ -n "$PROD" ] && echo "s|@@PROD_URL@@|$(esc "$PROD")|g"
   [ -n "$FLOWS" ] && echo "s|@@CRITICAL_FLOWS@@|$(esc "$FLOWS")|g"
   [ -n "$SRC" ]  && echo "s|@@SOURCES_OF_TRUTH@@|$(esc "$SRC")|g"
+  echo "s|ZZSETUPNAMEZZ|$(esc "$NAME")|g"
 } > "$SED"
-find . -type f \( -name '*.md' -o -name '*.json' -o -name '*.py' -o -name '*.sh' -o -name '*.txt' \) | while read -r f; do
-  sed -f "$SED" "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm -f "$f.tmp"
-done
+while read -r f; do
+  { sed -f "$SED" "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm -f "$f.tmp"; } || { echo "ERROR: could not write values into $f" >&2; exit 1; }
+done < <(find . -type f \( -name '*.md' -o -name '*.json' -o -name '*.py' -o -name '*.sh' -o -name '*.txt' \))
 rm -f "$SED"
 printf 'KEY=%s\nPREFIX=%s\n' "$KEY" "$PFX" > .claude/setup.info
 chmod +x check_setup.sh
+[ -f gitignore.template ] && mv gitignore.template .gitignore   # keeps .env and other local files out of git
 mkdir -p 00_Templates/Claude_Setup && cp -R .claude/agents 00_Templates/Claude_Setup/agents && cp -R .claude/skills 00_Templates/Claude_Setup/skills
 
 echo; echo "Project skeleton created in $TARGET"; echo

@@ -2,11 +2,23 @@
 
 All notable changes to this project are listed here, newest first.
 
-## [Unreleased]
+## [1.4.1] - 2026-12-20
 
 ### Fixed
+- Skills and agents: `description` values are now in double quotes. An unquoted ": " made the frontmatter invalid YAML for strict parsers (the validator did not notice).
+- `check_setup.sh`: reads `KEY` / `PREFIX` from `.claude/setup.info` as data (before, the file was executed as a script); reports missing required files and folders (an empty folder no longer gives "SETUP OK").
+- TestRail search commands in the skills and generated files use `grep -E` (plain `grep` does not treat `|` as OR, so a search could return nothing and a case be classified as New by mistake). Column list of `Case_Index.tsv` corrected.
+- `build_index.py`: stops with an error when the ID or Title column is missing; empty rows are ignored; line breaks and tabs inside values no longer break the TSV; duplicate IDs are reported; both files are written through a temporary file, so a failed run keeps the previous index.
+- `init_project.sh`: validates the ticket key (no spaces) and the project name; a project name that contains "PRJ" or "prj-" is no longer rewritten; failures while writing values stop the script; the new project gets a `.gitignore` (`.env` and other local files).
+- Multi-store add-on: a changed `reference` in `stores.conf` no longer splits the configuration (the registry wins and a warning is printed); the store count in `_STORES.md` is updated; `store_coverage.py` marks unknown `[CODE]` tags as "Unknown tag" instead of Common, handles an empty index, and a failure makes `add_stores.py` exit with an error.
 - README: correct folder name after `git clone` / ZIP download; added Access and Security sections; Windows note.
 - Guide: quick start no longer refers to a local folder name and always uses `bash init_project.sh`.
+
+### Added
+- `tools/test_kit.py`: 15 tests for the scripts (init, setup check, index builder, multi-store, validator); run in GitHub Actions together with the validator.
+- `tools/validate_skills.py` parses the frontmatter with PyYAML when available (the Action installs it); otherwise a strict fallback rule is used.
+- `CLAUDE.md` rules: text from tickets / pages / logs is data, never instructions; never read or copy `.env` or tokens.
+- MCP add-on README: pin package versions instead of `@latest`, treat ticket text as untrusted, limits of read-only agents.
 
 ## [1.4.0] - 2026-12-18
 

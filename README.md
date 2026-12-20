@@ -10,7 +10,7 @@ A ready-made folder structure, rules, skills and helper agents for running a **Q
 | `starter_kit/` | The template: `CLAUDE.md` rules, skills, agents, knowledge base, task folders, TestRail index generator |
 | `GUIDE_Setting_Up_a_QA_Claude_Project.md` | Full guide: the idea, setup, daily workflow, checks |
 | `Multi_Store_Addon/` | Optional add-on for projects with several stores / sites on one codebase |
-| `tools/validate_skills.py` | Checks skills, agents and paths of the kit (runs in GitHub Actions; run it before every release: `python3 -I tools/validate_skills.py`) |
+| `tools/validate_skills.py`, `tools/test_kit.py` | Check skills, agents (incl. real YAML parsing) and paths, and test the scripts: init, setup check, TestRail index, multi-store (run in GitHub Actions; before every release run `python3 -I tools/validate_skills.py` and `python3 -I tools/test_kit.py`) |
 | `MCP_Integrations_Addon/` | Optional: connect Jira / Confluence (mcp-atlassian) and TestRail to Claude **read-only**, with ask-before-write rules and a config template (placeholders only) |
 | `Token_Optimization_Skill/` | Two optional skills for **existing** projects: `project-token-optimization` (bring a folder to the kit layout) and `harness-audit` (fine-tune old rules). See its README |
 
@@ -79,7 +79,7 @@ Your real project folder (created by `init_project.sh`) will hold client specs, 
 
 Never put into this repository, the chat with Claude or any project file: passwords, tokens, API keys, `.env` files, MCP client config files, real customer data, real store URLs (`stores.conf` is ignored by `.gitignore`). Test credentials belong in a local `.env` (denied for reading in `.claude/settings.json`).
 
-Before you publish an update, run `python3 -I tools/validate_skills.py` and search your changes for names of clients, e-mails and URLs.
+Before you publish an update, run `python3 -I tools/validate_skills.py` and `python3 -I tools/test_kit.py`, and search your changes for names of clients, e-mails and URLs.
 
 ## Updates
 
