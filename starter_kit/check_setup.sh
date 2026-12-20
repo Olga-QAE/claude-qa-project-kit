@@ -4,9 +4,20 @@
 cd "$(dirname "$0")" || exit 1
 Q=0; [ "${1:-}" = "--quiet" ] && Q=1
 PREFIX=""; KEY=""
-[ -f .claude/setup.info ] && . .claude/setup.info
 problems=0; out=""
 add(){ out+="$1"$'\n'; problems=$((problems+1)); }
+
+# 0. required files and folders, then setup.info (read as data, never executed)
+for p in CLAUDE.md AGENTS.md README.md .claude/agents .claude/skills 00_Templates 01_Knowledge_Base/_KB_MAP.md 02_Tasks 03_TestRail; do
+  [ -e "$p" ] || add "MISSING: $p (required; is this the project root? was init_project.sh run?)"
+done
+if [ -f .claude/setup.info ]; then
+  KEY=$(sed -n 's/^KEY=\([A-Za-z0-9]*\)$/\1/p' .claude/setup.info | head -1)
+  PREFIX=$(sed -n 's/^PREFIX=\([a-z0-9]*\)$/\1/p' .claude/setup.info | head -1)
+  { [ -n "$KEY" ] && [ -n "$PREFIX" ]; } || add "BAD .claude/setup.info: expected lines KEY=<letters/digits> and PREFIX=<lowercase letters/digits>"
+else
+  add "MISSING: .claude/setup.info (created by init_project.sh)"
+fi
 
 # 1. unfilled setup markers (two at-signs followed by a capital letter)
 m=$(grep -rnI --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh -E '@@[A-Z]' CLAUDE.md AGENTS.md README.md .claude 00_Templates 01_Knowledge_Base 02_Tasks 03_TestRail/README.md 2>/dev/null | cut -c1-170)

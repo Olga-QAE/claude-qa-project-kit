@@ -1,0 +1,10 @@
+# Created by init_project.sh. Keep secrets and local files out of git.
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+*.har
+.DS_Store
+node_modules/
+test-results/
+playwright-report/
