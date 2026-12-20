@@ -1,6 +1,6 @@
 ---
 name: prj-housekeeper
-description: Mechanical upkeep in the PRJ QA folder — update a task STATUS.md snapshot and add a History entry, update the task line in _TASKS_INDEX.md, create a task folder from the template, translate plain text to English. Use only after the main session has decided the content.
+description: "Mechanical upkeep in the PRJ QA folder — update a task STATUS.md snapshot and add a History entry, update the task line in _TASKS_INDEX.md, create a task folder from the template, translate plain text to English. Use only after the main session has decided the content."
 tools: Read, Edit, Write, Glob, Grep, Bash
 model: haiku
 ---

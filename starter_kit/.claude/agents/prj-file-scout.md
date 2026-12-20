@@ -1,6 +1,6 @@
 ---
 name: prj-file-scout
-description: Read-only lookup in the PRJ QA folder. Use to find which files exist for a task or area, read STATUS.md / _TASKS_INDEX.md, locate a bug/comment/checklist by keyword, and return paths plus a short summary. Never edits.
+description: "Read-only lookup in the PRJ QA folder. Use to find which files exist for a task or area, read STATUS.md / _TASKS_INDEX.md, locate a bug/comment/checklist by keyword, and return paths plus a short summary. Never edits."
 tools: Read, Grep, Glob, Bash
 model: haiku
 ---

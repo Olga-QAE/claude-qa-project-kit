@@ -1,6 +1,6 @@
 ---
 name: prj-qa-writer
-description: Writes PRJ QA artifacts from known input — test cases, checklists, bug reports, Jira QA comments (Passed / Failed-Blocked) — strictly in the project formats. Drafts are saved locally; nothing is posted anywhere.
+description: "Writes PRJ QA artifacts from known input — test cases, checklists, bug reports, Jira QA comments (Passed / Failed-Blocked) — strictly in the project formats. Drafts are saved locally; nothing is posted anywhere."
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
 ---
@@ -11,7 +11,7 @@ Before writing, read only:
 - `01_Knowledge_Base/QA_Standards/QA_Comment_Template.md` (QA comments)
 - the task `STATUS.md` up to `## History`, the task `INPUT_Jira.md`, and the KB files the caller names.
 - `03_TestRail/README.md` (import column order, conventions) and `03_TestRail/Coverage_Map.md` — `grep -n -i` it for the ticket / area;
-  then `grep -i` `03_TestRail/Case_Index.tsv` (never the raw export).
+  then `grep -E -i` `03_TestRail/Case_Index.tsv` (never the raw export).
 
 Rules:
 - English only. Use the fixed formats; do not invent layouts.

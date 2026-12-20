@@ -1,6 +1,6 @@
 ---
 name: prj-risk-analyst
-description: Deep analysis for the PRJ project — cross-system impact and risks, conflicting specs, unclear root causes, Done / release-gate decisions (PASS / FAIL / CONDITIONAL PASS).
+description: "Deep analysis for the PRJ project — cross-system impact and risks, conflicting specs, unclear root causes, Done / release-gate decisions (PASS / FAIL / CONDITIONAL PASS)."
 tools: Read, Grep, Glob, Bash
 model: opus
 ---

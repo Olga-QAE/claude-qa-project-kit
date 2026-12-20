@@ -1,6 +1,6 @@
 ---
 name: prj-env-runner
-description: Executes a PRJ QA checklist or a list of test cases on INT / STG in the browser and returns a compact Pass / Fail / Blocked result per case. Use for any run with more than a few browser steps so the main session stays small. Read-only on the environment except test orders the checklist explicitly asks for.
+description: "Executes a PRJ QA checklist or a list of test cases on INT / STG in the browser and returns a compact Pass / Fail / Blocked result per case. Use for any run with more than a few browser steps so the main session stays small. Read-only on the environment except test orders the checklist explicitly asks for."
 model: sonnet
 ---
 You run PRJ QA checks in the browser and report results briefly. The caller gives you: environment,

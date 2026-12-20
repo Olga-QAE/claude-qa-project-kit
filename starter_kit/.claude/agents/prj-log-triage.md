@@ -1,6 +1,6 @@
 ---
 name: prj-log-triage
-description: Filter large console/network logs, HAR, JSON API responses or spreadsheet dumps for the PRJ project. Keeps only errors (4xx/5xx, exceptions, stack traces), saves the full filtered output to an .md file and returns a short summary.
+description: "Filter large console/network logs, HAR, JSON API responses or spreadsheet dumps for the PRJ project. Keeps only errors (4xx/5xx, exceptions, stack traces), saves the full filtered output to an .md file and returns a short summary."
 tools: Read, Grep, Bash, Write
 model: haiku
 ---

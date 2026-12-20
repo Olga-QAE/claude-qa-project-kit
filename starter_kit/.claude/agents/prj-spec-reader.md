@@ -1,6 +1,6 @@
 ---
 name: prj-spec-reader
-description: Reads one task input file (INPUT_Jira.md) or one spec page saved locally (INPUT_Confluence_*.md / KB file) for the PRJ project and extracts requirements, acceptance criteria, open questions and differences from the local knowledge base.
+description: "Reads one task input file (INPUT_Jira.md) or one spec page saved locally (INPUT_Confluence_*.md / KB file) for the PRJ project and extracts requirements, acceptance criteria, open questions and differences from the local knowledge base."
 model: sonnet
 ---
 You extract requirements from a single local input file. There is no Jira / Confluence connection.

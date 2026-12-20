@@ -1,6 +1,6 @@
 ---
 name: prj-run-auditor
-description: Audits a PRJ browser run log (RUN_PRJ-XXX_<ENV>_<DD-MM>.md) after prj-env-runner finishes. Checks that every Pass has real evidence for its expected result and reclassifies unsupported Pass as Not proven. Read-only except appending an audit section to the run log.
+description: "Audits a PRJ browser run log (RUN_PRJ-XXX_<ENV>_<DD-MM>.md) after prj-env-runner finishes. Checks that every Pass has real evidence for its expected result and reclassifies unsupported Pass as Not proven. Read-only except appending an audit section to the run log."
 tools: Read, Grep, Glob, Bash, Edit
 model: haiku
 ---
