@@ -1,6 +1,6 @@
 ---
 name: prj-review-requirements
-description: PRJ QA: use before writing test cases, when a new ticket text arrives or the user asks to check requirements — finds missing decisions, ambiguity, conflicts and untestable acceptance criteria and turns them into questions for the product owner.
+description: "PRJ QA: use before writing test cases, when a new ticket text arrives or the user asks to check requirements — finds missing decisions, ambiguity, conflicts and untestable acceptance criteria and turns them into questions for the product owner."
 ---
 # PRJ — requirements review (before test cases)
 
