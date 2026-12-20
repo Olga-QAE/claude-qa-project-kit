@@ -1,6 +1,6 @@
 ---
 name: prj-test-cases
-description: PRJ QA: use before writing test cases or a checklist for a PRJ task or epic — check coverage in the downloaded TestRail export, classify Reuse/Update/New, write the cases and the TestRail Delta CSV for manual import.
+description: "PRJ QA: use before writing test cases or a checklist for a PRJ task or epic — check coverage in the downloaded TestRail export, classify Reuse/Update/New, write the cases and the TestRail Delta CSV for manual import."
 ---
 # PRJ — test cases and checklists
 
@@ -13,8 +13,8 @@ Nothing is added to TestRail by Claude — the user imports `PRJ-XXX_TestRail_De
 
 ## 2. Check existing coverage first (mandatory)
 Folder: `03_TestRail/`. If the cases are written by subagent `prj-qa-writer`, skip this section: the subagent does it.
-1. `Coverage_Map.md` — do not read whole. Read the top (usage, conventions), then `grep -n -i "<PRJ-XXX|keyword|section>"`.
-2. `grep -i "<keyword|PRJ-XXX|section>" Case_Index.tsv` (columns: Section, Title, Priority, Tickets, ID). Never load `raw_export/*` in full.
+1. `Coverage_Map.md` — do not read whole. Read the top (usage, conventions), then `grep -n -E -i "<PRJ-XXX|keyword|section>"` (-E is needed for `|`).
+2. `grep -E -i "<keyword|PRJ-XXX|section>" Case_Index.tsv` (columns: Section, Title, Priority, Type, Tickets, ID). Never load `raw_export/*` in full.
    Open full steps only for the few matches: `grep -i -A3 "<title>" raw_export/<file>.csv`.
 3. Classify each planned case: **Reuse** (cite section + title / ID), **Update** (what changes), **New** (the gap).
    State the counts (Reuse N / Update N / New N).
