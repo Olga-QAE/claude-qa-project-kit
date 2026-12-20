@@ -1,6 +1,6 @@
 ---
 name: prj-delegation
-description: PRJ QA: use before delegating work to a subagent — which model (Haiku/Sonnet/Opus) and which role file to use, including prj-env-runner for browser checklist runs.
+description: "PRJ QA: use before delegating work to a subagent — which model (Haiku/Sonnet/Opus) and which role file to use, including prj-env-runner for browser checklist runs."
 ---
 # PRJ — delegating to subagents
 
