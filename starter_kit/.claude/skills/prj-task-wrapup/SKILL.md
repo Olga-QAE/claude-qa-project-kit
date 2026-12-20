@@ -1,6 +1,6 @@
 ---
 name: prj-task-wrapup
-description: PRJ QA: use at the end of any work on a PRJ task (run, retest, bug, comment, answer, status change) and when creating a task folder or new file — naming, locations, STATUS.md and _TASKS_INDEX.md updates.
+description: "PRJ QA: use at the end of any work on a PRJ task (run, retest, bug, comment, answer, status change) and when creating a task folder or new file — naming, locations, STATUS.md and _TASKS_INDEX.md updates."
 ---
 # PRJ — where files go and how to close a work step
 
