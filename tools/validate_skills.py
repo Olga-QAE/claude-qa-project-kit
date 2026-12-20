@@ -3,17 +3,26 @@
 
 Usage (from the repository root):  python3 -I tools/validate_skills.py
 Exit code 0 = no errors, 1 = at least one error. Warnings never fail the run.
+The frontmatter is parsed with PyYAML when it is installed (the GitHub Action installs it). Without PyYAML a stricter
+fallback rule is used: an unquoted value must not contain ": " or " #" (the usual cause of invalid YAML).
 """
 import ast
 import os
 import re
 import sys
 
+try:
+    import yaml  # optional: real YAML parser
+except ImportError:  # pragma: no cover
+    yaml = None
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, "starter_kit")
 SKILLS = os.path.join(KIT, ".claude", "skills")
 AGENTS = os.path.join(KIT, ".claude", "agents")
 EXTRA_SKILLS = os.path.join(ROOT, "Token_Optimization_Skill")
+AUTO = os.path.join(ROOT, "Automation_Addon")
+STORES_TEMPLATE = os.path.join(ROOT, "Multi_Store_Addon", "addon_kit", "skill_stores_SKILL.md")
 PATH_RE = re.compile(r"`((?:00_Templates|01_Knowledge_Base|03_TestRail)/[A-Za-z0-9_./-]+)`")
 PLACEHOLDER = ("<", ">", "*", "XXX", "@@", "DD-MM")
 MODELS = {"haiku", "sonnet", "opus", "inherit"}
@@ -36,17 +45,46 @@ def read(path):
         return fh.read()
 
 
+def yaml_problem(block):
+    """Return a short message when the frontmatter is not valid YAML, else an empty string."""
+    block = block.replace("{{KEY}}", "KEY").replace("{{PFX}}", "pfx")  # add-on templates
+    if yaml is not None:
+        try:
+            data = yaml.safe_load(block)
+        except Exception as exc:  # any parser error
+            return str(exc).splitlines()[0]
+        return "" if isinstance(data, dict) else "frontmatter is not a key: value mapping"
+    for line in block.splitlines():
+        m = re.match(r"^[A-Za-z_-]+:\s+(.*)$", line)
+        if m:
+            v = m.group(1)
+            if v[:1] not in "\"'|>[{" and (": " in v or " #" in v):
+                return 'unquoted value contains ": " or " #" - put the value in double quotes'
+    return ""
+
+
+def unquote(value):
+    if len(value) >= 2 and value[0] == value[-1] == '"':
+        return value[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    if len(value) >= 2 and value[0] == value[-1] == "'":
+        return value[1:-1].replace("''", "'")
+    return value
+
+
 def frontmatter(path):
-    """Return (dict, body) or (None, text) when there is no frontmatter."""
+    """Return (dict, body) or (None, text) when there is no frontmatter. Invalid YAML is reported as an error."""
     text = read(path)
     m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
     if not m:
         return None, text
+    problem = yaml_problem(m.group(1))
+    if problem:
+        err(path, "invalid YAML in the frontmatter: %s" % problem)
     data = {}
     for line in m.group(1).splitlines():
         if ":" in line and not line.startswith(" "):
             key, value = line.split(":", 1)
-            data[key.strip()] = value.strip()
+            data[key.strip()] = unquote(value.strip())
     return data, m.group(2)
 
 
@@ -146,6 +184,20 @@ def main():
         p = os.path.join(KIT, f)
         if os.path.isfile(p):
             check_paths(p, read(p))
+    if os.path.isdir(os.path.join(AUTO, "skills")):
+        for d in sorted(os.listdir(os.path.join(AUTO, "skills"))):
+            full = os.path.join(AUTO, "skills", d)
+            if os.path.isdir(full):
+                check_skill(full, "prj-", None)
+    if os.path.isdir(os.path.join(AUTO, "agents")):
+        for f in sorted(os.listdir(os.path.join(AUTO, "agents"))):
+            if f.endswith(".md"):
+                check_agent(os.path.join(AUTO, "agents", f))
+    if os.path.isfile(STORES_TEMPLATE):
+        m = re.match(r"^---\n(.*?)\n---", read(STORES_TEMPLATE), re.S)
+        problem = yaml_problem(m.group(1)) if m else "no frontmatter"
+        if problem:
+            err(STORES_TEMPLATE, "invalid YAML in the frontmatter: %s" % problem)
     check_python()
     for line in warnings + errors:
         print(line)

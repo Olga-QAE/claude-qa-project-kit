@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Functional and negative tests for the scripts of this kit. Standard library only.
+
+Usage (from the repository root):  python3 -I tools/test_kit.py
+Each test builds its own temporary folder and never touches the repository files.
+"""
+import csv
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KIT = os.path.join(ROOT, "starter_kit")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
+def run(cmd, cwd=None, env=None, stdin=None):
+    e = dict(os.environ)
+    e.update(env or {})
+    return subprocess.run(cmd, cwd=cwd, env=e, input=stdin, capture_output=True, text=True, timeout=120)
+
+
+class Tmp(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="kit_test_")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def init(self, name, key="ACME", prefix="acme", title="Acme Shop"):
+        target = os.path.join(self.tmp, name)
+        r = run(["bash", os.path.join(ROOT, "init_project.sh"), target, key, prefix, title],
+                env={"SETUP_ASSUME_YES": "1"})
+        return target, r
+
+
+class ValidatorTests(Tmp):
+    def test_repository_passes(self):
+        r = run([sys.executable, "-I", os.path.join(ROOT, "tools", "validate_skills.py")], cwd=ROOT)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_unquoted_colon_in_description_is_an_error(self):
+        copy = os.path.join(self.tmp, "kit")
+        shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git"))
+        p = os.path.join(copy, "starter_kit", ".claude", "skills", "prj-test-cases", "SKILL.md")
+        text = read(p)
+        broken = re.sub(r'^description: "(.*)"$', r"description: \1", text, count=1, flags=re.M)
+        self.assertNotEqual(text, broken)
+        write(p, broken)
+        r = run([sys.executable, "-I", os.path.join(copy, "tools", "validate_skills.py")], cwd=copy)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("invalid YAML", r.stdout)
+
+
+class InitAndCheckTests(Tmp):
+    def test_empty_folder_is_not_ok(self):
+        d = os.path.join(self.tmp, "empty")
+        os.makedirs(d)
+        shutil.copy(os.path.join(KIT, "check_setup.sh"), d)
+        r = run(["bash", "check_setup.sh"], cwd=d)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("MISSING", r.stdout)
+
+    def test_setup_info_is_data_not_code(self):
+        target, r = self.init("p")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        marker = os.path.join(self.tmp, "pwned")
+        with open(os.path.join(target, ".claude", "setup.info"), "a") as fh:
+            fh.write("touch %s\n" % marker)
+        run(["bash", "check_setup.sh"], cwd=target)
+        self.assertFalse(os.path.exists(marker), "setup.info was executed")
+
+    def test_ticket_key_with_space_is_rejected(self):
+        target, r = self.init("bad", key="QA TEST", prefix="qa")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertFalse(os.path.exists(target))
+
+    def test_project_name_containing_template_words_is_kept(self):
+        target, r = self.init("n", key="PRJX", prefix="prjqa", title="PRJ Warehouse prj-services")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        first = read(os.path.join(target, "CLAUDE.md")).splitlines()[0]
+        self.assertIn("PRJ Warehouse prj-services", first)
+
+    def test_new_project_gets_gitignore_with_env(self):
+        target, r = self.init("g")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        text = read(os.path.join(target, ".gitignore"))
+        self.assertIn(".env", text.splitlines())
+
+    def test_skills_in_new_project_are_valid_yaml(self):
+        target, r = self.init("y")
+        skills = os.path.join(target, ".claude", "skills")
+        for d in os.listdir(skills):
+            text = read(os.path.join(skills, d, "SKILL.md"))
+            desc = re.search(r"^description: (.*)$", text, re.M).group(1)
+            self.assertTrue(desc.startswith('"') and desc.endswith('"'), d)
+
+
+class BuildIndexTests(Tmp):
+    def setUp(self):
+        super().setUp()
+        self.tr = os.path.join(self.tmp, "03_TestRail")
+        shutil.copytree(os.path.join(KIT, "03_TestRail"), self.tr)
+        self.script = os.path.join(self.tr, "_generator", "build_index.py")
+
+    def build(self, rows, header=("ID", "Title", "Section", "Priority", "References")):
+        src = os.path.join(self.tmp, "export.csv")
+        with open(src, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(header)
+            w.writerows(rows)
+        return run([sys.executable, self.script, src])
+
+    def index_lines(self):
+        return read(os.path.join(self.tr, "Case_Index.tsv")).splitlines()
+
+    def test_wrong_columns_fail_and_write_nothing(self):
+        r = self.build([("1", "2")], header=("a", "b"))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertFalse(os.path.exists(os.path.join(self.tr, "Case_Index.tsv")))
+
+    def test_multiline_and_tab_values_stay_on_one_line(self):
+        r = self.build([("C1", "Line one\nline two", "Sec\tA", "High", "PRJ-1")])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = self.index_lines()
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(all(len(l.split("\t")) == 6 for l in lines), lines)
+
+    def test_empty_rows_are_not_cases(self):
+        r = self.build([("C1", "Real", "S", "High", ""), ("", "", "", "", "")])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(self.index_lines()), 2)
+
+    def test_failed_run_keeps_previous_index(self):
+        self.assertEqual(self.build([("C1", "Real", "S", "High", "")]).returncode, 0)
+        before = read(os.path.join(self.tr, "Case_Index.tsv"))
+        self.assertNotEqual(self.build([("1", "2")], header=("a", "b")).returncode, 0)
+        after = read(os.path.join(self.tr, "Case_Index.tsv"))
+        self.assertEqual(before, after)
+
+
+class MultiStoreTests(Tmp):
+    def conf(self, name, stores):
+        path = os.path.join(self.tmp, name)
+        parts = ["[common]\nint_admin_url = https://admin.example.com\n"]
+        for code, ref in stores:
+            parts.append("[store.%s]\nname = Store %s\n%slocale = fi-FI\ncurrency = EUR\n" % (code, code, "reference = yes\n" if ref else ""))
+        write(path, "\n".join(parts))
+        return path
+
+    def add(self, project, conf):
+        return run([sys.executable, os.path.join(ROOT, "Multi_Store_Addon", "add_stores.py"), project, "--conf", conf])
+
+    def test_changed_reference_store_does_not_split_the_configuration(self):
+        project = os.path.join(self.tmp, "proj")
+        r = run(["bash", os.path.join(ROOT, "init_project.sh"), project, "ACME", "acme", "Acme"], env={"SETUP_ASSUME_YES": "1"})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.add(project, self.conf("a.conf", [("S1", True), ("S2", False), ("S3", False)])).returncode, 0)
+        r = self.add(project, self.conf("b.conf", [("S1", False), ("S2", True), ("S3", False), ("S4", False)]))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("registry wins", r.stdout)
+        registry = read(os.path.join(project, "01_Knowledge_Base", "Stores", "_STORES.md"))
+        self.assertIn("Reference store: **S1**", registry)
+        self.assertIn("One codebase, 4 stores", registry)
+        self.assertIn("Reference store: **S1**", read(os.path.join(project, "CLAUDE.md")))
+        self.assertNotIn("Reference store: **S2**", read(os.path.join(project, "CLAUDE.md")))
+
+    def test_store_coverage_unknown_tag_and_failure(self):
+        project = os.path.join(self.tmp, "proj")
+        run(["bash", os.path.join(ROOT, "init_project.sh"), project, "ACME", "acme", "Acme"], env={"SETUP_ASSUME_YES": "1"})
+        self.add(project, self.conf("a.conf", [("S1", True), ("S2", False)]))
+        index = os.path.join(project, "03_TestRail", "Case_Index.tsv")
+        gen = os.path.join(project, "03_TestRail", "_generator", "store_coverage.py")
+        write(index, "Section\tTitle\tPriority\tType\tTickets\tID\nA\t[S2] one\tHigh\t\t\tC1\nA\t[S9] two\tHigh\t\t\tC2\nA\tthree\tHigh\t\t\tC3\n")
+        r = run([sys.executable, gen])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = read(os.path.join(project, "03_TestRail", "Store_Coverage.md"))
+        self.assertIn("Unknown store tag", out)
+        self.assertIn("[S9]", out)
+        write(index, "")
+        self.assertNotEqual(run([sys.executable, gen]).returncode, 0)
+        self.assertNotEqual(self.add(project, self.conf("a.conf", [("S1", True), ("S2", False)])).returncode, 0)
+
+
+class DocsTests(unittest.TestCase):
+    def test_grep_with_alternation_uses_extended_regex(self):
+        bad = []
+        pat = re.compile(r"grep(?![^`\n]*(?:-E|-[a-zA-Z]*E))[^`\n]*\"[^\"\n]*\|[^\"\n]*\"")
+        for base, dirs, files in os.walk(KIT):
+            for f in files:
+                if f.endswith((".md", ".py")):
+                    p = os.path.join(base, f)
+                    for n, line in enumerate(read(p).splitlines(), 1):
+                        if pat.search(line):
+                            bad.append("%s:%d" % (os.path.relpath(p, ROOT), n))
+        self.assertEqual(bad, [], "grep with | needs -E: %s" % bad)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
