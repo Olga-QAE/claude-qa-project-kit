@@ -1,6 +1,6 @@
 ---
 name: project-token-optimization
-description: Use when tidying an existing QA project folder (CLAUDE.md, skills, subagents, MCP setup) to cut token usage per session: audit, slim CLAUDE.md, move occasional rules to skills, add a browser-run subagent.
+description: "Use when tidying an existing QA project folder (CLAUDE.md, skills, subagents, MCP setup) to cut token usage per session: audit, slim CLAUDE.md, move occasional rules to skills, add a browser-run subagent."
 ---
 
 # Tidying a project folder to save tokens
