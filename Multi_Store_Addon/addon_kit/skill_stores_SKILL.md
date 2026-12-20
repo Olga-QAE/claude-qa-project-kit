@@ -1,6 +1,6 @@
 ---
 name: {{PFX}}-stores
-description: {{KEY}} QA: use when a task touches more than one store or store-specific behaviour (language, currency, payment, delivery, design) — decide Affected stores, test depth per store, store x environment runs and per-store reporting.
+description: "{{KEY}} QA: use when a task touches more than one store or store-specific behaviour (language, currency, payment, delivery, design) — decide Affected stores, test depth per store, store x environment runs and per-store reporting."
 ---
 # {{KEY}} — working with several stores
 
