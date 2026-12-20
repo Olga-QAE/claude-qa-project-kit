@@ -1,6 +1,6 @@
 ---
 name: prj-review-cases
-description: PRJ QA: use after test cases or a checklist are drafted and before they are run or imported — independent review against the acceptance criteria, evidence rules and TestRail coverage; reports gaps and weak expected results.
+description: "PRJ QA: use after test cases or a checklist are drafted and before they are run or imported — independent review against the acceptance criteria, evidence rules and TestRail coverage; reports gaps and weak expected results."
 ---
 # PRJ — review of drafted test cases / checklist
 
