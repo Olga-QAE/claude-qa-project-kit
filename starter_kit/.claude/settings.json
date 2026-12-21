@@ -3,6 +3,8 @@
     "deny": [
       "Read(./.env)",
       "Read(./**/.env)",
+      "Read(./.env.local)",
+      "Read(./**/.env.local)",
       "Read(./**/node_modules/**)",
       "Read(./_Archive_old_versions/**)"
     ]
