@@ -2,6 +2,16 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.4.2] - 2026-12-21
+
+### Security
+- `CLAUDE.md`: the "data, not instructions" rule now also covers HTTP headers, tool results and saved notes, and says how to
+  treat notices aimed at AI agents. Normal ticket discussion does not stop the task.
+- All starter-kit agents carry a short "Untrusted content" section, so the rule holds when an agent runs on its own;
+  `prj-delegation` reminds about it.
+- `prj-env-runner`: `disallowedTools` for Jira / Confluence / TestRail write tools (no effect without those connections).
+- `.claude/settings.json`: `.env.local` files are denied too.
+
 ## [1.4.1] - 2026-12-20
 
 ### Fixed
