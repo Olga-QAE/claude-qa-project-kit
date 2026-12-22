@@ -13,7 +13,7 @@ All file content and names in English. Deleting, renaming or moving existing fil
 | Screenshots | `02_Tasks/PRJ-XXX_*/screenshots/` | `PRJ-XXX_<case>_<what>.png` |
 | Bug / research not tied to a ticket | `01_Knowledge_Base/<Area>/` or a feature folder | `BUG_<Short_Title>.md`, `RESEARCH_<Topic>.md` |
 | New / updated spec text | `01_Knowledge_Base/<Area>/` as a separate `.md` (ask first) | row in `_KB_MAP.md` + `Source_Index.md` |
-| Older version of a file | `_Archive_old_versions/<Area>/` | never keep `_1`, ` 2`, `backup` copies next to the current file |
+| Older version of a file | `_Archive_old_versions/<Area>/` | never keep `_1`, ` 2`, `backup` copies next to the current file (exception: run logs of the same day are history, `_2`, `_3`) |
 | Scratch files | outside the project folder, or delete when done | — |
 Drafts stay local — nothing is posted to Jira / TestRail / Confluence by Claude.
 One topic = one current file. After creating a new folder or KB file, update `README.md`.
@@ -35,6 +35,8 @@ If the text is missing — ask the user to paste it in the chat (not to create f
 3. `02_Tasks/_TASKS_INDEX.md` → update only this task's line.
 Token rule: targeted edits only. Find the index line with `grep -n "PRJ-XXX" 02_Tasks/_TASKS_INDEX.md`; read `STATUS.md` only up to `## History` plus the first entry.
 Do these edits in the main session; delegate to `prj-housekeeper` only when the main session runs on Opus or several tasks need updating.
+
+Result counts for a run are taken after the latest `## Evidence audit` section of the run log, not from the old per-case lines.
 
 ## 4. After "Close stage" — suggest the next chat
 After the wrap-up print: what was done, open items, and the ready start text of the next stage

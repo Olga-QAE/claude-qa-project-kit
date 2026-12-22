@@ -18,7 +18,7 @@
 | Related KB | `01_Knowledge_Base/...` |
 | Related tasks | |
 
-**Results:** Pass _ · Fail _ · Blocked _ · N/A _ · Not run _ (source: checklist, sheet "Test Cases")
+**Results:** Pass _ · Fail _ · Blocked _ · Not proven _ · N/A _ · Not run _ (source: checklist, sheet "Test Cases")
 
 ### Open bugs
 | ID | Title | Severity | Status |

@@ -19,6 +19,8 @@ Folder: `03_TestRail/`. If the cases are written by subagent `prj-qa-writer`, sk
 3. Classify each planned case: **Reuse** (cite section + title / ID), **Update** (what changes), **New** (the gap).
    State the counts (Reuse N / Update N / New N).
 
+No baseline (no `Case_Index.tsv` or export, and TestRail is not connected): write `Coverage not checked (no TestRail baseline)` in the reply and `Not checked` in the Reuse/Update/New column. Do not label cases Reuse or New, and create the New CSV only after the user confirms that no existing coverage has to be checked.
+
 ## 3. Write the cases
 - Format: `01_Knowledge_Base/QA_Standards/QA_Artifacts_Bug_Report_Test_Case_Checklists.md` (test case section only).
 - Fields: ID, Title, Preconditions, Test Data, Steps, Expected, Postconditions.

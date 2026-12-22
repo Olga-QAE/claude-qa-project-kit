@@ -2,6 +2,18 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.6] - 2026-12-22
+
+### Fixed
+- `check_setup.sh` reports an environment URL in `CLAUDE.md` without `http://` / `https://` (write `none` if there is no such environment) and a missing `00_Templates/Claude_Setup` folder.
+- Without a TestRail baseline, coverage is reported as not checked instead of classifying cases.
+- `STATUS.md` counts `Not proven`; the evidence audit overrides the old per-case results.
+- A second run on the same day no longer uses the name of an existing run log.
+- A screenshot path without an observed value is `Not proven`.
+
+### Upgrading an existing project
+Agents, skills, `CLAUDE.md`, the STATUS template and `check_setup.sh` are not updated automatically: copy the changes by hand.
+
 ## [1.5.5] - 2026-12-22
 
 ### Security

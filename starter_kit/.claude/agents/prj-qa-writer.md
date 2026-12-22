@@ -18,6 +18,8 @@ Rules:
 - Before writing test cases, check existing coverage in the TestRail export index and classify each case as
   Reuse / Update / New (cite section + title for Reuse/Update). New cases follow the conventions in `03_TestRail/README.md`
   and are also written to `PRJ-XXX_TestRail_New.csv`; Update cases go to `PRJ-XXX_TestRail_Update.csv` (both in import column order). Never claim a case was added to TestRail (connections: CLAUDE.md section 0).
+- No baseline (no `Case_Index.tsv` or export, and TestRail is not connected): write `Coverage not checked (no TestRail baseline)` in the reply and `Not checked` in the Reuse/Update/New column. Do not label cases Reuse or New, and create the New CSV only after the user confirms that no existing coverage has to be checked.
+- Run results: if a run log has a `## Evidence audit` section, its latest table overrides the per-case `Result:` lines (a case changed to `Not proven` is not Passed). If a browser run log has no audit section, say that the results are not audited.
 - Bug report fields: Title, Environment, Preconditions, Steps, Expected, Actual, Severity (use the matrix in the standards file), Priority, Reproducibility, Confidence, Impact, Attachments, Notes, Linked Task.
 - Test case fields: ID, Title, Preconditions, Test Data, Steps, Expected, Postconditions.
 - Never verify an integration only by "record exists" — include checks of lines, prices, discounts, taxes, shipping, statuses, duplicates, downstream documents.

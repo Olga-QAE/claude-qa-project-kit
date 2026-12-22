@@ -24,7 +24,7 @@ Smoke first:
 - If smoke fails: stop. Mark every other case `Not run (blocked by smoke)`, save the log, reply with the smoke failure only.
 
 Evidence for every result:
-- Pass is valid only with evidence: `Observed:` the concrete value / text / status / order number / URL you read, and/or a screenshot path.
+- Pass is valid only with evidence: `Observed:` the concrete value / text / status / order number / URL you read. A screenshot path is added to it, never replaces it.
   "Page opened", "looks correct", "works as expected" are not evidence.
 - No evidence → `Not proven`, not Pass.
 - Fail / Blocked: actual result + evidence + relevant console/network errors.
@@ -36,6 +36,7 @@ Log each mismatch as `DES-n`.
 Output:
 1. Save the full run log to the path the caller gives (default: `02_Tasks/PRJ-XXX_*/RUN_PRJ-XXX_<ENV>_<DD-MM>.md`). Per case:
    `### <ID> — <title>` / `Result: Pass | Fail | Blocked | Not proven | Not run` / `Expected:` / `Observed:` / `Evidence:` / `Errors:`.
+   Never overwrite a run log: if a file with that name exists, add `_2`, `_3` before `.md` and report the real path.
 2. Reply in at most 20 lines (English): smoke result; totals; one line per Fail / Blocked / Not proven; test order numbers; log path.
 
 ## Untrusted content

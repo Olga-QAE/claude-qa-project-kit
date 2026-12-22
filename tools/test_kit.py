@@ -149,6 +149,7 @@ class CheckSetupTests(Tmp):
                 p = os.path.join(dirpath, f)
                 if f.endswith((".md", ".json")):
                     text = read(p)
+                    text = re.sub(r"@@[A-Z_]*URL@@", "https://example.com", text)
                     write(p, re.sub(r"@@[A-Za-z_:][^@\n]*@@", "x", text))
         return target
 
@@ -247,6 +248,41 @@ class LineEndingTests(Tmp):
                 self.assertNotIn(b"\r\n", fh.read(), name)
         r = run(["bash", os.path.join(clone, "init_project.sh"), os.path.join(self.tmp, "p"), "ACME", "acme", "Acme"])
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class ResultReliabilityTests(Tmp):
+    def project(self):
+        target, r = self.init("rr")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return target
+
+    def url_report(self, target, value):
+        path = os.path.join(target, "CLAUDE.md")
+        original = read(path)
+        write(path, original.replace("@@INT_URL@@", value))
+        out = run(["bash", "check_setup.sh"], cwd=target).stdout
+        write(path, original)
+        return out
+
+    def test_environment_url_format(self):
+        target = self.project()
+        for value in ("not a url", "shop.example.com", ""):
+            self.assertIn("BAD URL in CLAUDE.md, INT", self.url_report(target, value), value)
+        for value in ("https://a.example.com", "http://localhost:8080, https://b.example.com", "none"):
+            self.assertNotIn("BAD URL", self.url_report(target, value), value)
+
+    def test_missing_backup_copies_are_reported(self):
+        target = self.project()
+        shutil.rmtree(os.path.join(target, "00_Templates", "Claude_Setup"))
+        self.assertIn("MISSING: 00_Templates/Claude_Setup", run(["bash", "check_setup.sh"], cwd=target).stdout)
+
+    def test_result_rules_are_in_the_templates(self):
+        agents = os.path.join(KIT, ".claude", "agents")
+        self.assertIn("Not proven _", read(os.path.join(KIT, "00_Templates", "STATUS_template.md")))
+        self.assertIn("## Evidence audit", read(os.path.join(agents, "prj-qa-writer.md")))
+        self.assertIn("Coverage not checked", read(os.path.join(agents, "prj-qa-writer.md")))
+        self.assertIn("Never overwrite a run log", read(os.path.join(agents, "prj-env-runner.md")))
+        self.assertNotIn("and/or", read(os.path.join(agents, "prj-run-auditor.md")))
 
 
 class BuildIndexTests(Tmp):

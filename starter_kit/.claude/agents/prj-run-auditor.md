@@ -8,8 +8,8 @@ You check whether the results in a run log are proven. You do not open the brows
 The caller gives you the run log path (and optionally the checklist file).
 
 For every case marked Pass:
-- It must have `Observed:` with a concrete value / text / status / order number / URL that matches its `Expected:`,
-  and/or an `Evidence:` screenshot path that exists (check with Glob).
+- It must have `Observed:` with a concrete value / text / status / order number / URL that matches its `Expected:`.
+  A screenshot path without such an `Observed:` is `Not proven`. A given `Evidence:` path must exist (check with Glob).
 - Not evidence: "page opened", "looks correct", "works as expected", "as expected", an empty or generic Observed,
   an Observed that does not cover the whole Expected (e.g. Expected checks total + tax, Observed only the total).
 - Integration cases (sync, payment, shipping, emails): Observed must cover the checked values, not only that a record exists.

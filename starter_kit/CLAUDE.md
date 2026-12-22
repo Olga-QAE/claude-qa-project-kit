@@ -109,7 +109,8 @@ Reading `.xlsx` / `.docx`: only the needed sheet / columns / section, never the 
 - Never verify an integration only by "record exists": check lines, prices, discounts, taxes, shipping, statuses,
   duplicates and downstream documents (invoice, delivery, refund, emails).
 - Always consider regression of critical flows: @@CRITICAL_FLOWS@@.
-- A Pass counts only with evidence (observed value / screenshot). `Not proven` = not tested: re-check or report as open.
+- A Pass counts only with an observed value (a screenshot supports it, but is not enough alone). `Not proven` = not tested: re-check or report as open.
+  The latest `## Evidence audit` section of a run log overrides its per-case results (STATUS, bug drafts, QA comment).
 - Output formats are fixed — use `01_Knowledge_Base/QA_Standards/` files, do not invent layouts.
 - When specs disagree, do not pick one quietly: verify on the environment, state which source the expected result is
   based on, and raise an open question. If a task shows a spec is wrong, record it in `Known_Conflicts.md` and `STATUS.md`.

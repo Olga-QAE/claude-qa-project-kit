@@ -45,6 +45,20 @@ fi
 m=$(grep -rnIoE --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh --exclude='.env*' '@@[A-Z_]+@@|@@FILL:[^@]*@@|@@[A-Z]' CLAUDE.md AGENTS.md README.md .claude 00_Templates 01_Knowledge_Base 02_Tasks 03_TestRail/README.md 2>/dev/null | cut -c1-170)
 if [ -n "$m" ]; then add "UNFILLED MARKERS ($(echo "$m" | wc -l | tr -d ' ')) — replace each with your real value:"; out+="$m"$'\n'; fi
 
+# 1b. environment URLs in CLAUDE.md (table rows INT / STG / PROD): http(s):// or an explicit "none"
+if [ -f CLAUDE.md ]; then
+  while IFS='|' read -r _ envname front admin _; do
+    envname=$(printf '%s' "$envname" | tr -d ' ')
+    for cell in "$front" "$admin"; do
+      v=$(printf '%s' "$cell" | sed -e 's/^ *//' -e 's/ *$//')
+      case "$v" in
+        *@@*|*http://*|*https://*|"—"|"-"|[Nn]one|[Nn]/[Aa]) ;;
+        *) add "BAD URL in CLAUDE.md, $envname: '$v' (use http:// or https://, or write none)";;
+      esac
+    done
+  done < <(grep -E '^\| *(INT|STG|PROD) *\|' CLAUDE.md)
+fi
+
 # 2. template leftovers (the generic project name / prefix must be gone). Whole words only, so a real key such as
 #    PRJX or a prefix such as myprj is not reported. Only file, line number and the match are printed.
 pat="P""RJ_NAME|(^|[^A-Za-z0-9_])(P""RJ([^A-Za-z0-9_]|$)|pr""j-)"
@@ -80,6 +94,8 @@ fi
 if [ -d 00_Templates/Claude_Setup ]; then
   diff -rq .claude/agents 00_Templates/Claude_Setup/agents >/dev/null 2>&1 || add "OUT OF SYNC: .claude/agents differs from 00_Templates/Claude_Setup/agents (copy one over the other)"
   diff -rq .claude/skills 00_Templates/Claude_Setup/skills >/dev/null 2>&1 || add "OUT OF SYNC: .claude/skills differs from 00_Templates/Claude_Setup/skills"
+else
+  add "MISSING: 00_Templates/Claude_Setup (backup copies; restore: mkdir -p 00_Templates/Claude_Setup && cp -R .claude/agents .claude/skills 00_Templates/Claude_Setup/)"
 fi
 
 # 5. TestRail baseline present (warning only, does not fail the check)
