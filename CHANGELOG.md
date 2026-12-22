@@ -2,6 +2,11 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.5] - 2026-12-22
+
+### Security
+- Documentation and the `CLAUDE.md` template no longer suggest that a `.env` in the project folder is protected. In a Cowork test Claude opened a test `.env` when asked, although the deny rule was in `.claude/settings.json`: keep no secrets in folders opened in Cowork. Existing projects: remove secrets from the folder.
+
 ## [1.5.4] - 2026-12-22
 
 ### Security

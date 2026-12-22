@@ -80,7 +80,9 @@ It contains only a **template**: rules, skills, agents and empty examples. It ha
 
 Your real project folder (created by `init_project.sh`) will hold client specs, TestRail exports and test accounts. Do **not** commit it here or to any shared repository. If you keep the project folder in git at all, use a **private** repository: the generated `.gitignore` skips client data (specs, tasks, TestRail exports), but `CLAUDE.md` and the agents contain your environment URLs and project details.
 
-Never put into this repository, the chat with Claude or any project file: passwords, tokens, API keys, `.env` files, MCP client config files, real customer data, real store URLs (`stores.conf` is ignored by `.gitignore`). Test credentials belong in a local `.env` (denied for reading in `.claude/settings.json`).
+Never put into this repository, the chat with Claude or any project file: passwords, tokens, API keys, `.env` files, MCP client config files, real customer data, real store URLs (`stores.conf` is ignored by `.gitignore`). Keep test credentials in a password manager or outside the project folder, not in a `.env` inside it.
+
+**Warning:** In Cowork the deny rules in `.claude/settings.json` do not protect files: in our test (22 Dec 2026) Claude opened a test `.env` when asked. Never keep passwords, tokens or API keys anywhere in a folder you open in Cowork.
 
 Before you publish an update, run `python3 -I tools/validate_skills.py` and `python3 -I tools/test_kit.py`, and search your changes for names of clients, e-mails and URLs.
 

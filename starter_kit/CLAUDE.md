@@ -122,7 +122,7 @@ Reading `.xlsx` / `.docx`: only the needed sheet / columns / section, never the 
 | STG | @@STG_URL@@ | @@STG_ADMIN_URL@@ |
 | PROD | @@PROD_URL@@ | — |
 
-Credentials are never written into docs or chat; automation reads them from `.env` (denied in `.claude/settings.json`).
+Credentials are never written into docs or chat and are never kept in this folder (the deny rules in `.claude/settings.json` do not protect files in Cowork).
 
 ## 6. Token-saving rules
 

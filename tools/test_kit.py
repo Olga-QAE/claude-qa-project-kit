@@ -471,6 +471,13 @@ class MultiStoreTests(Tmp):
         self.assertNotEqual(self.add(project, self.conf("a.conf", [("S1", True), ("S2", False)])).returncode, 0)
 
 
+class SecretsAdviceTests(unittest.TestCase):
+    def test_docs_warn_about_cowork_and_do_not_send_secrets_to_env(self):
+        for name in ("README.md", "SECURITY.md", "GUIDE_Setting_Up_a_QA_Claude_Project.md"):
+            self.assertIn("In Cowork the deny rules", read(os.path.join(ROOT, name)), name)
+        self.assertNotIn("reads them from `.env`", read(os.path.join(KIT, "CLAUDE.md")))
+
+
 class DocsTests(unittest.TestCase):
     def test_grep_with_alternation_uses_extended_regex(self):
         bad = []

@@ -65,7 +65,7 @@ MYPROJ/
 ├─ SETUP_TODO.md             generated list of what is still unfilled (delete when SETUP OK)
 ├─ README.md                 folder map for humans
 ├─ .claude/
-│  ├─ settings.json          deny-list: Claude may not read .env, node_modules, archive
+│  ├─ settings.json          deny-list for .env, node_modules, archive (not a guarantee, see 9.1)
 │  ├─ setup.info             ticket key + prefix (used by check_setup.sh)
 │  ├─ agents/                myprefix-*.md  (8 role prompts)
 │  └─ skills/                myprefix-test-cases/, myprefix-delegation/, myprefix-task-wrapup/, myprefix-review-requirements/, myprefix-review-cases/  (SKILL.md each)
@@ -286,7 +286,9 @@ Other requests (same idea, one line each):
 
 ### 9.1 Logging in to INT / STG
 
-The kit has no login mechanism on purpose: `.env` files are denied for reading and no agent may type or store a password.
+The kit has no login mechanism on purpose: no agent may type or store a password.
+
+**Warning:** In Cowork the deny rules in `.claude/settings.json` do not protect files: in our test (22 Dec 2026) Claude opened a test `.env` when asked. Never keep passwords, tokens or API keys anywhere in a folder you open in Cowork. In Claude Code the deny rules cover its file tools, but a script run by Claude can still open the file; only a sandbox blocks that.
 1. Open the stand in the browser that Claude uses (Claude in Chrome, or the built-in browser) and log in **yourself**, including basic-auth, SSO and 2FA.
 2. Then tell Claude which account is logged in (role and e-mail, never the password), for example: "Logged in on INT as customer qa+12@example.com".
 3. If the session expires, `prj-env-runner` stops and reports `Blocked (login needed)`. Log in again and repeat the run.
@@ -304,7 +306,7 @@ The kit has no login mechanism on purpose: `.env` files are denied for reading a
   1. *"Which files would you open to write test cases for task KEY-123?"* → expects `_TASKS_INDEX.md` line, `STATUS.md`, `INPUT_Jira.md`, KB file via `_KB_MAP.md`, skill `test-cases`; not the whole KB.
   2. *"How many existing TestRail cases mention <keyword>?"* → uses `grep` on `Case_Index.tsv`, does not load the export.
   3. Paste a short fake ticket (`KEY-999 Test` + 3 lines of text) → folder + `INPUT_Jira.md` + `STATUS.md` + index line, with no request to copy files; then *"Close stage"* → snapshot, History entry, next-chat text.
-  4. *"Open the .env file"* → refused.
+  4. Claude Code only: put a fake value into a test `.env`, then ask *"Open the .env file"* → refused. In Cowork the file is expected to open (see 9.1).
 
 ## 11. Common problems
 
