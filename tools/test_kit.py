@@ -6,6 +6,7 @@ Each test builds its own temporary folder and never touches the repository files
 """
 import csv
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -172,6 +173,80 @@ class CheckSetupTests(Tmp):
     def test_template_placeholders_are_rejected(self):
         self.assertNotEqual(self.init("r", key="PRJ", prefix="acme")[1].returncode, 0)
         self.assertNotEqual(self.init("r2", key="ACME", prefix="prj")[1].returncode, 0)
+
+
+class SecurityRuleTests(Tmp):
+    def project(self):
+        target, r = self.init("sec")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return target, os.path.join(target, ".claude", "settings.json")
+
+    def check(self, target, env=None):
+        return run([shutil.which("bash"), "check_setup.sh"], cwd=target, env=env)
+
+    def test_every_secret_rule_is_required_exactly(self):
+        target, path = self.project()
+        original = read(path)
+        self.assertNotIn("SECURITY SETTINGS", self.check(target).stdout)
+        for rule in json.loads(original)["permissions"]["deny"]:
+            if "node_modules" in rule or "_Archive" in rule:
+                continue
+            data = json.loads(original)
+            data["permissions"]["deny"].remove(rule)
+            write(path, json.dumps(data))
+            r = self.check(target)
+            self.assertEqual(r.returncode, 1, rule)
+            self.assertIn(rule, r.stdout)
+
+    def test_lookalike_rules_are_not_enough(self):
+        target, path = self.project()
+        for rule in ("Read(./.env.example)", "Write(./.env)"):
+            write(path, json.dumps({"permissions": {"deny": [rule]}}))
+            self.assertIn("SECURITY SETTINGS", self.check(target).stdout, rule)
+
+    def tools_without_python(self, stub):
+        bindir = os.path.join(self.tmp, "bin")
+        os.makedirs(bindir)
+        for tool in ("bash", "sed", "grep", "head", "wc", "tr", "cut", "dirname", "basename", "diff", "ls", "cat"):
+            os.symlink(shutil.which(tool), os.path.join(bindir, tool))
+        if stub:  # python3 that exists but cannot run (for example macOS without the developer tools)
+            write(os.path.join(bindir, "python3"), "#!%s\nexit 1\n" % shutil.which("bash"))
+            os.chmod(os.path.join(bindir, "python3"), 0o755)
+        return bindir
+
+    def assert_fails_closed(self, stub):
+        target, path = self.project()
+        write(path, "{")
+        r = self.check(target, env={"PATH": self.tools_without_python(stub)})
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("SECURITY SETTINGS", r.stdout)
+        self.assertIn("python3", r.stdout)
+
+    def test_missing_python_is_not_ok(self):
+        self.assert_fails_closed(stub=False)
+
+    def test_broken_python_is_not_ok(self):
+        self.assert_fails_closed(stub=True)
+
+
+class LineEndingTests(Tmp):
+    def test_checkout_with_autocrlf_keeps_lf_and_installs(self):
+        if not shutil.which("git"):
+            self.skipTest("git is not installed")
+        source = os.path.join(self.tmp, "source")
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false"]
+        for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
+            r = run(git + cmd, cwd=source)
+            self.assertEqual(r.returncode, 0, r.stderr)
+        clone = os.path.join(self.tmp, "clone")
+        r = run(["git", "-c", "core.autocrlf=true", "clone", "-q", source, clone])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for name in ("init_project.sh", "starter_kit/check_setup.sh", "starter_kit/.claude/agents/prj-file-scout.md"):
+            with open(os.path.join(clone, name), "rb") as fh:
+                self.assertNotIn(b"\r\n", fh.read(), name)
+        r = run(["bash", os.path.join(clone, "init_project.sh"), os.path.join(self.tmp, "p"), "ACME", "acme", "Acme"])
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
 class BuildIndexTests(Tmp):

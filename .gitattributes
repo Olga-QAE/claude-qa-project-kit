@@ -1,0 +1,3 @@
+# The scripts run in bash and check_setup.sh reads the Markdown files line by line: always check out with LF,
+# also on Windows with core.autocrlf=true (CRLF breaks init_project.sh: "set: pipefail: invalid option name").
+* text=auto eol=lf

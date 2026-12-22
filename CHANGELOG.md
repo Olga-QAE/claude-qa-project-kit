@@ -2,6 +2,18 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.4] - 2026-12-22
+
+### Security
+- `check_setup.sh` fails when `python3` is missing or does not run (it printed `SETUP OK` without checking `.claude/settings.json`).
+- It now requires every secret deny rule exactly (`.env`, `.env.*`, `.mcp.json`, `claude_desktop_config.json`); before, any rule containing `.env` was enough, for example `Write(./.env)`. A project with an edited or old `settings.json` may now be reported: copy the missing rules it lists.
+
+### Fixed
+- `.gitattributes` keeps LF line endings, so a Git for Windows clone (`core.autocrlf=true`) no longer breaks `init_project.sh`.
+
+### Added
+- Tests for both fixes (37 in total).
+
 ## [1.5.3] - 2026-12-22
 
 ### Fixed

@@ -62,6 +62,8 @@ See `Token_Optimization_Skill/README.md`: skills that audit an older project fol
 ## Requirements
 
 - macOS or Linux with `bash` and `python3`. Windows: not tested, use WSL.
+- Windows line endings: the repository is checked out with LF (`.gitattributes`). If you cloned it earlier and see
+  `set: pipefail: invalid option name`, delete the folder and clone it again.
 - Claude desktop app, Cowork or Claude Code.
 - A way to download the repository (ZIP or `git clone`).
 - Optional: `pip3 install openpyxl`. It is needed only for `.xlsx` files: reading a TestRail export saved as `.xlsx` and writing the `*_Test_Cases.xlsx` files. If it is not installed, use a CSV export and ask Claude for CSV / Markdown cases.

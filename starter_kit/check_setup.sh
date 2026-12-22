@@ -19,16 +19,24 @@ else
   add "MISSING: .claude/setup.info (created by init_project.sh)"
 fi
 
-# 0b. security settings: the deny rules that keep Claude away from .env and other secrets must exist
+# 0b. security settings: every deny rule that keeps Claude away from .env and other secrets must exist, spelled exactly.
+#     Fail closed: only the explicit answer OK passes, so a missing or broken python3 is a problem, not a silent pass.
 if [ -f .claude/settings.json ]; then
   sec=$(python3 -I -c 'import json, sys
+required = ["Read(./.env)", "Read(./**/.env)", "Read(./.env.*)", "Read(./**/.env.*)",
+            "Read(./.mcp.json)", "Read(./**/.mcp.json)", "Read(./**/claude_desktop_config.json)"]
 try:
     deny = json.load(open(".claude/settings.json", encoding="utf-8"))["permissions"]["deny"]
     assert isinstance(deny, list)
 except Exception as e:
     print("unreadable, or no permissions.deny list (" + type(e).__name__ + ")"); sys.exit(0)
-if not any(".env" in str(x) for x in deny): print("no deny rule for .env files")' 2>/dev/null)
-  [ -n "$sec" ] && add "SECURITY SETTINGS: .claude/settings.json: $sec (copy the file from the kit's starter_kit/.claude/)"
+missing = [r for r in required if r not in deny]
+print("missing deny rule(s): " + ", ".join(missing) if missing else "OK")' 2>/dev/null)
+  case "$sec" in
+    OK) ;;
+    "") add "SECURITY SETTINGS: .claude/settings.json was NOT checked: python3 is missing or does not run (install python3, then run this check again)";;
+    *)  add "SECURITY SETTINGS: .claude/settings.json: $sec (copy the file from the kit's starter_kit/.claude/)";;
+  esac
 else
   add "MISSING: .claude/settings.json (the deny rules that keep Claude away from .env and secrets; copy it from the kit's starter_kit/.claude/)"
 fi
