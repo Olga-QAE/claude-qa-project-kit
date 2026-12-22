@@ -61,7 +61,7 @@ out = ['# TestRail coverage map', '',
        '## How to use when writing test cases for a task',
        '1. `grep -n -E -i "<PRJ-XXX|keyword|section>" Coverage_Map.md` — find related sections / tickets.',
        '2. `grep -E -i "<keyword|ticket|section>" Case_Index.tsv` (columns: Section, Title, Priority, Type, Tickets, ID). Never read the raw export in full.',
-       '3. Open full steps only for the few matches (`python3 _generator/show_case.py raw_export/<file> "<title or ID>"`; do not use `grep -A`: a case can span many lines and grep cuts it).',
+       '3. Open full steps only for the few matches (`python3 _generator/show_case.py raw_export/<file> "<title>"`, or `--id C123` for one exact ID; do not use `grep -A`: a case can span many lines and grep cuts it).',
        '4. Classify each planned case: Reuse / Update / New. New cases follow the conventions in `README.md`.', '',
        '## Top-level sections', '', '| Section | Cases |', '|---|---|']
 out += [f'| {k} | {len(v)} |' for k, v in top.items()]

@@ -2,6 +2,14 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.3] - 2026-12-22
+
+### Fixed
+- `show_case.py`: a search for `C1` no longer also shows `C10` and `C11`. A text that equals an ID exactly shows only that case, and the new `--id C123` option matches the ID exactly. The skill and the generated coverage map explain it.
+
+### Added
+- Tests for exact ID search and for `.xlsx` exports (index builder and `show_case.py`; skipped where `openpyxl` is not installed). 32 tests in total.
+
 ## [1.5.2] - 2026-12-22
 
 ### Fixed

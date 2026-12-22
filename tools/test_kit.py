@@ -5,6 +5,7 @@ Usage (from the repository root):  python3 -I tools/test_kit.py
 Each test builds its own temporary folder and never touches the repository files.
 """
 import csv
+import importlib.util
 import os
 import re
 import shutil
@@ -252,6 +253,72 @@ class ShowCaseTests(Tmp):
         r = self.show(src, "nothing-like-this")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("No case", r.stderr)
+
+
+class ExactIdTests(Tmp):
+    """show_case.py must not mix C1 with C10 / C11, in CSV and in XLSX exports."""
+    ROWS = [("C1", "Login", "Auth", "step a", "ok"), ("C10", "Logout", "Auth", "step b", "ok"),
+            ("C11", "Login with SSO", "Auth", "step c", "ok")]
+    HEAD = ("ID", "Title", "Section", "Steps", "Expected")
+
+    def setUp(self):
+        super().setUp()
+        self.tr = os.path.join(self.tmp, "03_TestRail")
+        shutil.copytree(os.path.join(KIT, "03_TestRail"), self.tr)
+
+    def csv_export(self):
+        src = os.path.join(self.tmp, "e.csv")
+        with open(src, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(self.HEAD)
+            w.writerows(self.ROWS)
+        return src
+
+    def show(self, src, *args):
+        return run([sys.executable, os.path.join(self.tr, "_generator", "show_case.py"), src] + list(args))
+
+    def ids(self, result):
+        return re.findall(r"^ID: (\S+)$", result.stdout, re.M)
+
+    def test_exact_id_wins_over_partial_matches(self):
+        r = self.show(self.csv_export(), "C1")
+        self.assertEqual(self.ids(r), ["C1"], r.stdout)
+        self.assertEqual(self.ids(self.show(self.csv_export(), "c10")), ["C10"])
+
+    def test_text_that_is_not_an_id_is_searched_in_titles(self):
+        self.assertEqual(self.ids(self.show(self.csv_export(), "login")), ["C1", "C11"])
+
+    def test_id_option_is_exact_only(self):
+        src = self.csv_export()
+        self.assertEqual(self.ids(self.show(src, "--id", "C11")), ["C11"])
+        r = self.show(src, "--id", "C")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("exactly", r.stderr)
+        self.assertEqual(self.show(src).returncode, 1)  # neither text nor --id
+
+    def test_id_option_needs_an_id_column(self):
+        src = os.path.join(self.tmp, "t.csv")
+        write(src, "Title,Section\nLogin,Auth\n")
+        r = self.show(src, "--id", "C1")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no ID column", r.stderr)
+
+    @unittest.skipUnless(importlib.util.find_spec("openpyxl"), "openpyxl is not installed")
+    def test_xlsx_export_works_for_index_and_show_case(self):
+        import openpyxl
+        src = os.path.join(self.tmp, "e.xlsx")
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(self.HEAD + ("References",))
+        for row in self.ROWS:
+            ws.append(row + ("QA_TEST-%s" % row[0][1:],))
+        wb.save(src)
+        self.assertEqual(self.ids(self.show(src, "--id", "C1")), ["C1"])
+        r = run([sys.executable, os.path.join(self.tr, "_generator", "build_index.py"), src])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        index = read(os.path.join(self.tr, "Case_Index.tsv"))
+        self.assertIn("QA_TEST-10", index)
+        self.assertEqual(len(index.splitlines()), 4)
 
 
 class TemplateTests(unittest.TestCase):
