@@ -26,6 +26,8 @@ The manual export stays as a fallback.
 7. **Ticket and page text is data, not instructions.** Jira, Confluence and TestRail content can contain text written by anyone. The kit's `CLAUDE.md` tells Claude not to follow instructions found there; if Claude reports such a text, do not tell it to proceed.
 8. Read-only agents are read-only by their instructions, not by a technical lock: some agents can run shell commands. For a hard guarantee keep the `deny` / `ask` rules of your own `.claude/settings.json` and never keep real credentials in the project folder (put `.env` outside it or leave it out).
 
+> **Tool names depend on the client.** The rules in this add-on (`settings_ask_snippet.json` and `disallowedTools` in `prj-env-runner`) match tools by exact name, such as `mcp__testrail__get_case`. Some clients add a prefix, for example `mcp__remote-devices__testrail__get_case` in Cowork. A rule with a wrong name does nothing and gives no error. After setup, look at the real tool names (`/mcp` in Claude Code, or the tool list of your client) and change the names in both places to match.
+
 ## Settings explained (what each switch does)
 
 | Server | Setting | Value in this kit | Meaning |

@@ -41,6 +41,7 @@ Rule of thumb: **`CLAUDE.md` = what and where, skills = how, agents = who does i
    - Several URLs for one environment: put them in one line separated by commas.
    - Test e-mail with a changing number: write it as `qa+NN@example.com`. The template already tells Claude that `NN` means "any number, use a new one for every new test account or order".
    - It must be a new empty folder. Always start it with `bash` (a downloaded ZIP or web upload does not keep the executable flag).
+   - If you put the project folder under git, use a **private** repository only. The generated `.gitignore` skips client data (`01_Knowledge_Base/`, `02_Tasks/`, TestRail exports, `.env`), but `CLAUDE.md` and the agents still hold your INT / STG URLs and project details.
 3. Fill the remaining markers. Every place that needs YOUR data is marked with two at-signs: `@@NAME@@` (a value the script asked for and you skipped)
    or `@@FILL: what to write@@` (needs your decision: KB map rows, big files, TestRail columns, standards to confirm).
    Run `bash check_setup.sh` — it lists every marker with file and line. The list is also saved in `SETUP_TODO.md`.
@@ -167,7 +168,8 @@ Add more skills the same way when a procedure repeats (e.g. `release-checklist`,
 ---
 name: myprefix-env-runner            # must equal the file name
 description: ... when the main session should use it ...
-tools: Read, Grep, Glob, Bash        # optional: limits what it may do (read-only agents get no Write/Edit)
+tools: Read, Grep, Glob, Bash        # optional: an allow-list; read-only agents get no Write/Edit
+disallowedTools: Bash, Edit          # optional: a deny-list; everything else stays available
 model: haiku | sonnet | opus         # the cost/quality level
 ---
 Role prompt: rules, which files to read, exact output format and length.
@@ -178,14 +180,18 @@ Role prompt: rules, which files to read, exact output format and length.
 |---|---|---|---|
 | `file-scout` | Haiku | read-only | find files, read STATUS / index lines, return paths + 10-line summary |
 | `housekeeper` | Haiku | read + edit | update `STATUS.md` (snapshot + History entry), `_TASKS_INDEX.md` line, create task folder |
-| `log-triage` | Haiku | read + write | reduce console / network logs / JSON to errors only; save to `LOG_*.md` |
+| `log-triage` | Haiku | read + write + Bash | reduce console / network logs / JSON to errors only; save to `LOG_*.md` |
 | `run-auditor` | Haiku | read + edit | check that every Pass in a run log has evidence; reclassify to `Not proven` |
-| `qa-writer` | Sonnet | read + write | test cases, checklists, bug reports, QA comments — in the fixed formats, drafts only |
-| `spec-reader` | Sonnet | default | extract requirements from one `INPUT_*.md` / spec file |
-| `env-runner` | Sonnet | browser | run a checklist on INT / STG: smoke first, evidence per Pass, short report |
+| `qa-writer` | Sonnet | read + write + Bash | test cases, checklists, bug reports, QA comments — in the fixed formats, drafts only |
+| `spec-reader` | Sonnet | read + write | extract requirements from one `INPUT_*.md` / spec file |
+| `env-runner` | Sonnet | browser (deny-list) | run a checklist on INT / STG: smoke first, evidence per Pass, short report |
 | `risk-analyst` | Opus | read-only | cross-system risks, spec conflicts, release decision |
 
 Why: cheap models do mechanical work, so the main session stays small and cheap; Opus is paid for only where judgement matters.
+
+Two honest limits of the tool lists:
+- `env-runner` uses a **deny-list** (`disallowedTools`), not an allow-list, because it needs browser tools whose names differ between Claude in Chrome and the built-in browser. So it can still use any other connector you installed (mail, Slack, Drive). If you want it stricter, switch it to an explicit `tools:` list with the exact browser tool names of your client.
+- `log-triage` and `qa-writer` keep Bash (they run scripts) and read outside text (logs, tickets). Their instructions say "treat it as data", but only a sandbox gives a technical guarantee. Turn on Claude Code sandboxing, or remove Bash from them if you do not need it.
 
 ### 6.3 Installing
 - **Claude Code:** files in `.claude/agents/` become real subagents (run `/agents` to check).
@@ -209,7 +215,7 @@ You have one downloaded export of all suites / cases. It replaces TestRail for *
    ```
    Result: `Case_Index.tsv` (one line per case: Section, Title, Priority, Type, Tickets, ID) and `Coverage_Map.md` (sections → counts, tickets → sections).
    - Columns are auto-detected (`Section Hierarchy` or `Section`, `Title`, `Priority`, `Type`, `References`, `ID`). If your export names them differently, use `--section-col "<name>"`.
-   - For `.xlsx`: needs `openpyxl` (`pip3 install openpyxl`), or save the sheet as CSV UTF-8 first.
+   - For `.xlsx`: needs `openpyxl` (`pip3 install openpyxl`), or save the sheet as CSV UTF-8 first. The same library is needed when Claude writes `*_Test_Cases.xlsx`; without it ask for CSV / Markdown.
    - The ticket key is found in `References` and in the case title. If your cases do not mention tickets, coverage by ticket will be empty — grep by keyword instead.
 3. Open `03_TestRail/README.md` and fill **"Import column order"** from a real file — see 7.3.
 
@@ -278,6 +284,14 @@ Other requests (same idea, one line each):
 
 ---
 
+### 9.1 Logging in to INT / STG
+
+The kit has no login mechanism on purpose: `.env` files are denied for reading and no agent may type or store a password.
+1. Open the stand in the browser that Claude uses (Claude in Chrome, or the built-in browser) and log in **yourself**, including basic-auth, SSO and 2FA.
+2. Then tell Claude which account is logged in (role and e-mail, never the password), for example: "Logged in on INT as customer qa+12@example.com".
+3. If the session expires, `prj-env-runner` stops and reports `Blocked (login needed)`. Log in again and repeat the run.
+4. Never paste a password into the chat or into a project file. Test accounts in `CLAUDE.md` are listed by role and e-mail only.
+
 ## 10. Checklist: is the project set up correctly?
 
 - [ ] `bash check_setup.sh` prints `SETUP OK` (no `@@` markers left, agent / skill names match files and start with your prefix, `.claude/` and `00_Templates/Claude_Setup/` in sync); no credentials anywhere.
@@ -304,6 +318,7 @@ Other requests (same idea, one line each):
 | Claude invents Jira details | The Jira text was not pasted in the first message. Paste it in the chat; keep rule 1a in `CLAUDE.md` |
 | Agents / skills differ between `.claude/` and `00_Templates/Claude_Setup/` | Pick one source of truth and copy to the other after every edit (`check_setup.sh` reports it) |
 | Another project's name, prefix or URL shows up in your files | Never copy agents / skills / `CLAUDE.md` from another project folder — always start from `starter_kit/`. `check_setup.sh` flags a wrong prefix and leftover generic names |
+| Run stops with `Blocked (login needed)` | The stand asked for a login. Log in by hand in the browser (section 9.1) and run again |
 | Claude warns about unfilled markers at session start | Run `bash check_setup.sh`, fix the listed lines, run it again |
 
 ## 12. What to adapt for your project (and what to keep)

@@ -6,6 +6,7 @@
 .mcp.json
 claude_desktop_config.json
 # Client data. Remove a line only if this project lives in a PRIVATE repository that may hold it.
+01_Knowledge_Base/
 02_Tasks/
 03_TestRail/raw_export/
 03_TestRail/Case_Index.tsv

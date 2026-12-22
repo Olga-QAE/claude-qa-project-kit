@@ -64,6 +64,7 @@ See `Token_Optimization_Skill/README.md`: skills that audit an older project fol
 - macOS or Linux with `bash` and `python3`. Windows: not tested, use WSL.
 - Claude desktop app, Cowork or Claude Code.
 - A way to download the repository (ZIP or `git clone`).
+- Optional: `pip3 install openpyxl`. It is needed only for `.xlsx` files: reading a TestRail export saved as `.xlsx` and writing the `*_Test_Cases.xlsx` files. If it is not installed, use a CSV export and ask Claude for CSV / Markdown cases.
 
 ## About this kit
 
@@ -75,7 +76,7 @@ Feedback is welcome: open an issue and tell me what works and what does not.
 
 It contains only a **template**: rules, skills, agents and empty examples. It has no project data, no real URLs and no credentials.
 
-Your real project folder (created by `init_project.sh`) will hold client specs, TestRail exports and test accounts. Do **not** commit it here or to any shared repository.
+Your real project folder (created by `init_project.sh`) will hold client specs, TestRail exports and test accounts. Do **not** commit it here or to any shared repository. If you keep the project folder in git at all, use a **private** repository: the generated `.gitignore` skips client data (specs, tasks, TestRail exports), but `CLAUDE.md` and the agents contain your environment URLs and project details.
 
 Never put into this repository, the chat with Claude or any project file: passwords, tokens, API keys, `.env` files, MCP client config files, real customer data, real store URLs (`stores.conf` is ignored by `.gitignore`). Test credentials belong in a local `.env` (denied for reading in `.claude/settings.json`).
 

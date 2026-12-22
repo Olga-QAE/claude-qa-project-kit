@@ -2,6 +2,22 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.1] - 2026-12-22
+
+### Security
+- `prj-env-runner`: PROD is allowed only when the request quotes the user's own words from the chat (the caller's say-so is not enough); a login page, 401 or 403 stops the run as `Blocked (login needed)`.
+- Generated `.gitignore` also skips `01_Knowledge_Base/`; README, GUIDE and the end of `init_project.sh` say to keep the project folder in a private repository only (`CLAUDE.md` and the agents hold project URLs).
+- MCP add-on README: tool names depend on the client (for example a `remote-devices` prefix in Cowork); a rule with a wrong name does nothing, so check and adapt the names.
+
+### Fixed
+- New `_generator/show_case.py` replaces `grep -A3` for opening a case from the TestRail export: a multi-line CSV case is no longer cut, which could give a false Reuse.
+- GUIDE: tools table matches the agent files; the limits of the deny-list and of agents with Bash are explained.
+
+### Added
+- GUIDE section 9.1: how to log in to INT / STG (by hand in the browser; the kit never stores passwords).
+- `openpyxl` is listed as an optional requirement (`.xlsx` only).
+- Tests for `show_case.py` and for the `.gitignore` template.
+
 ## [1.5.0] - 2026-12-21
 
 ### Security

@@ -187,6 +187,50 @@ class BuildIndexTests(Tmp):
         self.assertEqual(before, after)
 
 
+class ShowCaseTests(Tmp):
+    def setUp(self):
+        super().setUp()
+        self.tr = os.path.join(self.tmp, "03_TestRail")
+        shutil.copytree(os.path.join(KIT, "03_TestRail"), self.tr)
+
+    def export(self, rows):
+        src = os.path.join(self.tmp, "export.csv")
+        with open(src, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(("ID", "Title", "Section", "Steps", "Expected"))
+            w.writerows(rows)
+        return src
+
+    def show(self, src, text):
+        return run([sys.executable, os.path.join(self.tr, "_generator", "show_case.py"), src, text])
+
+    def test_long_multiline_steps_are_shown_whole(self):
+        steps = "\n".join(f"step {i}" for i in range(1, 21))
+        src = self.export([("C1", "Guest checkout with coupon", "Cart", steps, "Order created")])
+        r = self.show(src, "coupon")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("step 20", r.stdout)
+        self.assertIn("Order created", r.stdout)
+
+    def test_search_by_id_and_no_match(self):
+        src = self.export([("C7", "Login", "Auth", "a", "b")])
+        self.assertIn("Login", self.show(src, "c7").stdout)
+        r = self.show(src, "nothing-like-this")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("No case", r.stderr)
+
+
+class TemplateTests(unittest.TestCase):
+    def test_gitignore_skips_knowledge_base_and_tasks(self):
+        text = read(os.path.join(KIT, "gitignore.template"))
+        for line in ("01_Knowledge_Base/", "02_Tasks/", ".env"):
+            self.assertIn(line, text.splitlines())
+
+    def test_no_grep_context_flag_for_csv_steps(self):
+        for rel in ("03_TestRail/_generator/build_index.py", ".claude/skills/prj-test-cases/SKILL.md"):
+            self.assertNotRegex(read(os.path.join(KIT, rel)).replace("do not use `grep -A`", ""), r"grep [^`]*-A ?\d")
+
+
 class MultiStoreTests(Tmp):
     def conf(self, name, stores):
         path = os.path.join(self.tmp, name)

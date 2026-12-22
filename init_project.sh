@@ -106,3 +106,4 @@ echo; echo "Project skeleton created in $TARGET"; echo
   bash check_setup.sh || true; } > SETUP_TODO.md || true
 bash check_setup.sh | head -40 || true
 echo; echo "Full list: $TARGET/SETUP_TODO.md   ·   Re-check any time: bash check_setup.sh"
+echo "Git: keep this folder only in a PRIVATE repository (CLAUDE.md and the agents hold your project URLs)."
