@@ -28,6 +28,10 @@
 | # | Question | Asked whom / when | Answer |
 |---|---|---|---|
 
+### Agreed decisions
+| Date | Decision (changes or clarifies acceptance criteria) | Source (who, comment) |
+|---|---|---|
+
 ### Next steps
 1.
 

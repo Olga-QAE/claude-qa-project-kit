@@ -1,11 +1,11 @@
 ---
 name: prj-test-cases
-description: "PRJ QA: use before writing test cases or a checklist for a PRJ task or epic — check coverage in the downloaded TestRail export, classify Reuse/Update/New, write the cases and the TestRail Delta CSV for manual import."
+description: "PRJ QA: use before writing test cases or a checklist for a PRJ task or epic — check coverage in the downloaded TestRail export, classify Reuse/Update/New, write the cases and the TestRail New / Update CSV files."
 ---
 # PRJ — test cases and checklists
 
-All files in English. There is NO TestRail connection: the downloaded export in `03_TestRail/raw_export/` is the baseline.
-Nothing is added to TestRail by Claude — the user imports `PRJ-XXX_TestRail_Delta.csv` manually.
+All files in English. Baseline: the downloaded export in `03_TestRail/raw_export/`, or TestRail itself if CLAUDE.md section 0 lists it as connected (read only).
+Nothing is added to TestRail by Claude — the user imports `PRJ-XXX_TestRail_New.csv` and edits the cases listed in `PRJ-XXX_TestRail_Update.csv` by hand.
 
 ## 1. Inputs
 - `02_Tasks/PRJ-XXX_<Name>/INPUT_Jira.md` (description, acceptance criteria, last 5 comments). Missing → ask the user to paste the Jira text in the chat; save it yourself (skill `prj-task-wrapup`, section 2).
@@ -30,8 +30,8 @@ Folder: `03_TestRail/`. If the cases are written by subagent `prj-qa-writer`, sk
 
 ## 4. Files (task folder `02_Tasks/PRJ-XXX_<Short_Name>/`)
 - `PRJ-XXX_<Topic>_Test_Cases.xlsx` (or `_Checklist.xlsx`) — human-readable cases with a Reuse/Update/New column.
-- `PRJ-XXX_TestRail_Delta.csv` — only New / Update cases, UTF-8 with BOM, **exact column order from `03_TestRail/README.md` → "Import column order"**.
-  Update rows: keep the section + title of the existing case and add the existing case ID in References/Notes.
-- List in the reply what the user must do: import the Delta manually (steps in `03_TestRail/README.md`).
-After a feature reaches PROD: propose moving its cases from the "feature" run set to regression (a new Delta with the changed field).
+- `PRJ-XXX_TestRail_New.csv` (only New) and `PRJ-XXX_TestRail_Update.csv` (only Update; skip an empty file) — UTF-8 with BOM, **exact column order from `03_TestRail/README.md` → "Import column order"**.
+  Never import the Update file: CSV import creates duplicates. Update rows: keep the section + title of the existing case and add the existing case ID in References/Notes.
+- List in the reply what the user must do: import the New file and apply the Update file by hand (steps in `03_TestRail/README.md`).
+After a feature reaches PROD: propose moving its cases from the "feature" run set to regression (a new Update file with the changed field).
 When done, run skill `prj-task-wrapup`.

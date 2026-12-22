@@ -3,8 +3,11 @@
     "deny": [
       "Read(./.env)",
       "Read(./**/.env)",
-      "Read(./.env.local)",
-      "Read(./**/.env.local)",
+      "Read(./.env.*)",
+      "Read(./**/.env.*)",
+      "Read(./.mcp.json)",
+      "Read(./**/.mcp.json)",
+      "Read(./**/claude_desktop_config.json)",
       "Read(./**/node_modules/**)",
       "Read(./_Archive_old_versions/**)"
     ]

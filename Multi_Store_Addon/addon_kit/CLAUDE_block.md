@@ -8,7 +8,7 @@ Section 5 above describes the reference store only. The URL of any other store c
 - A result belongs to one store and one environment. Never copy a Pass from one store to another; a store that was not run is `Not run`.
 - Names: `RUN_<TICKET>_<ENV>_<STORE>_<DD-MM>.md`; a store-specific bug title starts with `[<STORE>]`; a bug found on one store is checked on the others and the report says `Reproduces on:`.
 - QA comment and Done / release decision are given per store.
-- TestRail: a store-specific case has `[<STORE>]` in the title; no tag = Common. The Delta keeps the tag. `03_TestRail/Store_Coverage.md` shows the split.
+- TestRail: a store-specific case has `[<STORE>]` in the title; no tag = Common. The New / Update files keep the tag. `03_TestRail/Store_Coverage.md` shows the split.
 
 | Request type | Open / use | Model |
 |---|---|---|

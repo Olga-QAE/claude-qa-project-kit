@@ -92,7 +92,7 @@ Reference store first. Reference smoke fails: stop, do not start other stores (s
 
 - Common case: one case, `{STORE}` in Test Data, plus a `Store variants` table (Store | Test Data | Expected difference).
 - Store-specific case: separate case with `[CODE]` in the title, e.g. `[PROJ-123-01][SE] Cart total in SEK`.
-- The cases file gets a `Store` column (Common or code). The TestRail Delta keeps the tag, so TestRail needs no new fields and no new project.
+- The cases file gets a `Store` column (Common or code). The TestRail New / Update files keep the tag, so TestRail needs no new fields and no new project.
 - Existing TestRail cases without a tag stay Common. Tag a case only when it is really store-specific. After a re-export: `build_index.py`, then `python3 _generator/store_coverage.py`. A store with no store-specific cases is flagged in `Store_Coverage.md` as a possible gap.
 
 ## 7. Everyday prompts (what you write)

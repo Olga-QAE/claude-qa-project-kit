@@ -2,6 +2,22 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.0] - 2026-12-21
+
+### Security
+- Agents get only the tools they need; `prj-env-runner` has no Bash / Edit and no Jira / TestRail tools at all.
+- `settings.json` denies every `.env.*`, `.mcp.json` and the desktop config; the generated `.gitignore` excludes client data.
+- Ask-before-write list covers all write tools of mcp-atlassian 0.24.10 and testrail-mcp-server 3.4.0; versions pinned.
+- `check_setup.sh` prints the matched marker, not the whole line, and skips `.env*`.
+
+### Fixed
+- `check_setup.sh` reports missing agents / skills; accepts `_` in the ticket key; no false leftovers for keys like `PRJX`.
+- `init_project.sh` rejects the placeholders `PRJ` / `prj`.
+
+### Changed
+- One `Connections:` line in `CLAUDE.md` switches between manual and MCP mode.
+- TestRail Delta is split into New and Update files; agreed decisions in `STATUS.md`; integration check of 2xx payloads; CI also on macOS.
+
 ## [1.4.2] - 2026-12-21
 
 ### Security

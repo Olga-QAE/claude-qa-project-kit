@@ -3,6 +3,15 @@
 .env.*
 !.env.example
 .claude/settings.local.json
+.mcp.json
+claude_desktop_config.json
+# Client data. Remove a line only if this project lives in a PRIVATE repository that may hold it.
+02_Tasks/
+03_TestRail/raw_export/
+03_TestRail/Case_Index.tsv
+03_TestRail/Coverage_Map.md
+03_TestRail/Store_Coverage.md
+_Archive_old_versions/
 *.har
 .DS_Store
 node_modules/

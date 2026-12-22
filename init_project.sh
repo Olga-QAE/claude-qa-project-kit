@@ -11,6 +11,7 @@ KIT="$(cd "$(dirname "$0")" && pwd)/starter_kit"
 [ -d "$KIT" ] || { echo "starter_kit not found next to this script"; exit 1; }
 case "$PFX" in *[!a-z0-9]*|"") echo "prefix must be lowercase letters/digits, e.g. acme"; exit 1;; esac
 printf '%s' "$KEY" | grep -Eq '^[A-Z][A-Z0-9_]+$' || { echo "ticket key must be capital letters/digits/underscore with no spaces, at least 2 characters, e.g. ACME (got: '$KEY')"; exit 1; }
+[ "$KEY" != "PRJ" ] && [ "$PFX" != "prj" ] || { echo "PRJ / prj are the template placeholders: choose your own ticket key and prefix"; exit 1; }
 case "$NAME" in *$'\n'*|"") echo "project name must be one non-empty line"; exit 1;; esac
 if [ -d "$TARGET" ] && [ -n "$(ls -A "$TARGET" 2>/dev/null)" ]; then
   echo "Target $TARGET is not empty — use a new/empty folder (or delete the old test folder first)"; exit 1; fi

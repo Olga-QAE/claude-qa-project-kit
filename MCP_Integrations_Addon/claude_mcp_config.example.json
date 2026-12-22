@@ -3,7 +3,7 @@
   "mcpServers": {
     "mcp-atlassian": {
       "command": "uvx",
-      "args": ["mcp-atlassian"],
+      "args": ["mcp-atlassian==0.24.10"],
       "env": {
         "JIRA_URL": "https://<your-company>.atlassian.net",
         "JIRA_USERNAME": "<your-email>",
@@ -16,7 +16,7 @@
     },
     "testrail": {
       "command": "npx",
-      "args": ["-y", "@uarlouski/testrail-mcp-server@latest"],
+      "args": ["-y", "@uarlouski/testrail-mcp-server@3.4.0"],
       "env": {
         "TESTRAIL_INSTANCE_URL": "https://<your-company>.testrail.io",
         "TESTRAIL_USERNAME": "<your-email>",

@@ -9,7 +9,7 @@ All file content and names in English. Deleting, renaming or moving existing fil
 ## 1. Where new work goes
 | New thing | Location | Name |
 |---|---|---|
-| Work on a ticket | `02_Tasks/PRJ-XXX_<Short_Name>/` | `INPUT_Jira.md`, `INPUT_Confluence_<page>.md`, `PRJ-XXX_<Topic>_<Checklist\|Test_Cases>.xlsx`, `PRJ-XXX_TestRail_Delta.csv`, `BUG_PRJ-XXX_<Short_Title>.md`, `COMMENT_PRJ-XXX_QA_<DD-MM>.md`, `RUN_PRJ-XXX_<ENV>_<DD-MM>.md` |
+| Work on a ticket | `02_Tasks/PRJ-XXX_<Short_Name>/` | `INPUT_Jira.md`, `INPUT_Confluence_<page>.md`, `PRJ-XXX_<Topic>_<Checklist\|Test_Cases>.xlsx`, `PRJ-XXX_TestRail_New.csv`, `PRJ-XXX_TestRail_Update.csv`, `BUG_PRJ-XXX_<Short_Title>.md`, `COMMENT_PRJ-XXX_QA_<DD-MM>.md`, `RUN_PRJ-XXX_<ENV>_<DD-MM>.md` |
 | Screenshots | `02_Tasks/PRJ-XXX_*/screenshots/` | `PRJ-XXX_<case>_<what>.png` |
 | Bug / research not tied to a ticket | `01_Knowledge_Base/<Area>/` or a feature folder | `BUG_<Short_Title>.md`, `RESEARCH_<Topic>.md` |
 | New / updated spec text | `01_Knowledge_Base/<Area>/` as a separate `.md` (ask first) | row in `_KB_MAP.md` + `Source_Index.md` |

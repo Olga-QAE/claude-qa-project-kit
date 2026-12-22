@@ -30,7 +30,9 @@ def write(path, text):
 def run(cmd, cwd=None, env=None, stdin=None):
     e = dict(os.environ)
     e.update(env or {})
-    return subprocess.run(cmd, cwd=cwd, env=e, input=stdin, capture_output=True, text=True, timeout=120)
+    # stdin is never the terminal: init_project.sh asks questions when it sees a tty and the test would wait for typing
+    return subprocess.run(cmd, cwd=cwd, env=e, input=stdin, stdin=None if stdin is not None else subprocess.DEVNULL,
+                          capture_output=True, text=True, timeout=120)
 
 
 class Tmp(unittest.TestCase):
@@ -105,6 +107,41 @@ class InitAndCheckTests(Tmp):
             text = read(os.path.join(skills, d, "SKILL.md"))
             desc = re.search(r"^description: (.*)$", text, re.M).group(1)
             self.assertTrue(desc.startswith('"') and desc.endswith('"'), d)
+
+
+class CheckSetupTests(Tmp):
+    def check(self, target):
+        return run(["bash", "check_setup.sh"], cwd=target)
+
+    def test_missing_agents_and_skills_are_reported(self):
+        target, _ = self.init("m")
+        for d in (".claude/agents", ".claude/skills"):
+            shutil.rmtree(os.path.join(target, d))
+            os.makedirs(os.path.join(target, d))
+        out = self.check(target).stdout
+        self.assertIn("MISSING: agent acme-run-auditor", out)
+        self.assertIn("MISSING: skill acme-test-cases", out)
+
+    def test_line_content_and_env_files_are_not_printed(self):
+        target, _ = self.init("s")
+        write(os.path.join(target, ".claude", ".env"), "A=@@HIDDEN@@\n")
+        write(os.path.join(target, "02_Tasks", "note.md"), "password=hunter2 @@STACK@@\n")
+        out = self.check(target).stdout
+        self.assertIn("@@STACK@@", out)
+        self.assertNotIn("hunter2", out)
+        self.assertNotIn("HIDDEN", out)
+
+    def test_keys_with_underscore_or_placeholder_substring(self):
+        for i, (key, prefix) in enumerate((("QA_TEST", "qa"), ("PRJX", "myprj"), ("MY_PRJ", "prjqa"))):
+            target, r = self.init("k%d" % i, key=key, prefix=prefix)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            out = self.check(target).stdout
+            self.assertNotIn("BAD .claude/setup.info", out)
+            self.assertNotIn("TEMPLATE LEFTOVERS", out)
+
+    def test_template_placeholders_are_rejected(self):
+        self.assertNotEqual(self.init("r", key="PRJ", prefix="acme")[1].returncode, 0)
+        self.assertNotEqual(self.init("r2", key="ACME", prefix="prj")[1].returncode, 0)
 
 
 class BuildIndexTests(Tmp):

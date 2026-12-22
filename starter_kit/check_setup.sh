@@ -12,19 +12,21 @@ for p in CLAUDE.md AGENTS.md README.md .claude/agents .claude/skills 00_Template
   [ -e "$p" ] || add "MISSING: $p (required; is this the project root? was init_project.sh run?)"
 done
 if [ -f .claude/setup.info ]; then
-  KEY=$(sed -n 's/^KEY=\([A-Za-z0-9]*\)$/\1/p' .claude/setup.info | head -1)
+  KEY=$(sed -n 's/^KEY=\([A-Za-z0-9_]*\)$/\1/p' .claude/setup.info | head -1)
   PREFIX=$(sed -n 's/^PREFIX=\([a-z0-9]*\)$/\1/p' .claude/setup.info | head -1)
-  { [ -n "$KEY" ] && [ -n "$PREFIX" ]; } || add "BAD .claude/setup.info: expected lines KEY=<letters/digits> and PREFIX=<lowercase letters/digits>"
+  { [ -n "$KEY" ] && [ -n "$PREFIX" ]; } || add "BAD .claude/setup.info: expected lines KEY=<letters/digits/underscore> and PREFIX=<lowercase letters/digits>"
 else
   add "MISSING: .claude/setup.info (created by init_project.sh)"
 fi
 
 # 1. unfilled setup markers (two at-signs followed by a capital letter)
-m=$(grep -rnI --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh -E '@@[A-Z]' CLAUDE.md AGENTS.md README.md .claude 00_Templates 01_Knowledge_Base 02_Tasks 03_TestRail/README.md 2>/dev/null | cut -c1-170)
+m=$(grep -rnIoE --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh --exclude='.env*' '@@[A-Z_]+@@|@@FILL:[^@]*@@|@@[A-Z]' CLAUDE.md AGENTS.md README.md .claude 00_Templates 01_Knowledge_Base 02_Tasks 03_TestRail/README.md 2>/dev/null | cut -c1-170)
 if [ -n "$m" ]; then add "UNFILLED MARKERS ($(echo "$m" | wc -l | tr -d ' ')) — replace each with your real value:"; out+="$m"$'\n'; fi
 
-# 2. template leftovers (the generic project name / prefix must be gone)
-l=$(grep -rnI --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh -E "P""RJ|pr""j-" CLAUDE.md .claude 00_Templates 01_Knowledge_Base 03_TestRail/README.md 2>/dev/null | cut -c1-140)
+# 2. template leftovers (the generic project name / prefix must be gone). Whole words only, so a real key such as
+#    PRJX or a prefix such as myprj is not reported. Only file, line number and the match are printed.
+pat="P""RJ_NAME|(^|[^A-Za-z0-9_])(P""RJ([^A-Za-z0-9_]|$)|pr""j-)"
+l=$(grep -rnIoE --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh --exclude='.env*' "$pat" CLAUDE.md .claude 00_Templates 01_Knowledge_Base 03_TestRail/README.md 2>/dev/null | cut -c1-140)
 [ -n "$l" ] && { add "TEMPLATE LEFTOVERS (generic placeholder name still present):"; out+="$l"$'\n'; }
 
 # 3. agents and skills: names match files and start with the project prefix
@@ -39,6 +41,16 @@ if [ -n "$PREFIX" ]; then
     [ -f "$d/SKILL.md" ] || add "SKILL WITHOUT SKILL.md: $d"
     [ "$n" = "$b" ] || add "SKILL NAME MISMATCH: $d has name '$n'"
     case "$b" in "$PREFIX"-*) ;; *) add "SKILL PREFIX: $d does not start with '$PREFIX-'";; esac
+  done
+fi
+
+# 3b. every agent and skill of the kit must be present
+if [ -n "$PREFIX" ]; then
+  for n in env-runner file-scout housekeeper log-triage qa-writer risk-analyst run-auditor spec-reader; do
+    [ -f ".claude/agents/$PREFIX-$n.md" ] || add "MISSING: agent $PREFIX-$n"
+  done
+  for n in delegation review-cases review-requirements task-wrapup test-cases; do
+    [ -f ".claude/skills/$PREFIX-$n/SKILL.md" ] || add "MISSING: skill $PREFIX-$n"
   done
 fi
 

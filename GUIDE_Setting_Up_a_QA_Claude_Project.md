@@ -77,7 +77,7 @@ MYPROJ/
 │  └─ <Area>/*.md            your specs by topic (Ecosystem, Shipping, Payments, ...)
 ├─ 02_Tasks/
 │  ├─ _TASKS_INDEX.md        one line per task
-│  └─ KEY-123_Short_Name/    INPUT_Jira.md, STATUS.md, checklist, BUG_*.md, COMMENT_*.md, RUN_*.md, *_TestRail_Delta.csv, screenshots/
+│  └─ KEY-123_Short_Name/    INPUT_Jira.md, STATUS.md, checklist, BUG_*.md, COMMENT_*.md, RUN_*.md, *_TestRail_New/Update.csv, screenshots/
 ├─ 03_TestRail/
 │  ├─ raw_export/            the downloaded suite (never read in full)
 │  ├─ Case_Index.tsv         generated slim index (grep-able)
@@ -98,7 +98,7 @@ Who reads / writes what:
 | `QA_Standards/*` | qa-writer | you |
 | `03_TestRail/Case_Index.tsv`, `Coverage_Map.md` | qa-writer, test-cases skill | `build_index.py` |
 | `03_TestRail/README.md` | qa-writer (import column order) | you (once) |
-| `*_Test_Cases.xlsx`, `*_TestRail_Delta.csv`, `BUG_*.md`, `COMMENT_*.md` | you | qa-writer (drafts, local only) |
+| `*_Test_Cases.xlsx`, `*_TestRail_New.csv` / `*_Update.csv`, `BUG_*.md`, `COMMENT_*.md` | you | qa-writer (drafts, local only) |
 | `RUN_*.md`, `screenshots/` | run-auditor, main session | env-runner |
 | `_Archive_old_versions/`, `.env` | nobody | you |
 
@@ -143,7 +143,7 @@ Only `name` + `description` are always visible to Claude; the body is loaded whe
 ### 5.2 The skills in the starter kit
 | Skill | When it fires | What it does |
 |---|---|---|
-| `myprefix-test-cases` | before writing test cases / checklist | coverage check in the TestRail export (Reuse / Update / New) → write cases → `*_TestRail_Delta.csv` for manual import |
+| `myprefix-test-cases` | before writing test cases / checklist | coverage check in the TestRail export (Reuse / Update / New) → write cases → `*_TestRail_New.csv` / `*_Update.csv` for manual import |
 | `myprefix-delegation` | before handing work to a subagent | which model for which job; how to hand a browser run to `env-runner`; duplicate check before a bug report |
 | `myprefix-task-wrapup` | at the end of any task work, when creating a task folder / file | naming, locations, `STATUS.md` snapshot + History, `_TASKS_INDEX.md` line |
 | `myprefix-review-requirements` | new ticket text, unclear requirements, before writing cases | findings with exact source fragment, impact and one question each → `REVIEW_..._Requirements.md`; questions go to `STATUS.md` |
@@ -218,16 +218,16 @@ You have one downloaded export of all suites / cases. It replaces TestRail for *
 2. `grep` in `Coverage_Map.md` and `Case_Index.tsv` by ticket / keyword / section → finds related cases (never the whole file).
 3. Opens full steps only for the few matching cases.
 4. Classifies every planned case: **Reuse** (existing case covers it — cited by section + title / ID), **Update** (existing case must change), **New** (gap). Prints counts.
-5. Writes `KEY-123_<Topic>_Test_Cases.xlsx` (human-readable, includes a Reuse/Update/New column) and `KEY-123_TestRail_Delta.csv` (only New + Update).
+5. Writes `KEY-123_<Topic>_Test_Cases.xlsx` (human-readable, includes a Reuse/Update/New column) and `KEY-123_TestRail_New.csv` and `KEY-123_TestRail_Update.csv`.
 
-### 7.3 The Delta file and manual import
+### 7.3 The New / Update files and manual import
 - Column order must match what TestRail's import mapping expects **for your project**. To get it right once:
   export 2–3 existing cases (or download TestRail's CSV import template), copy their header row into `03_TestRail/README.md` → "Import column order".
-  Claude then uses exactly that order for every Delta.
+  Claude then uses exactly that order for both files.
 - Format: UTF-8 **with BOM**, comma delimiter, multi-line cells in double quotes.
 - Section: use the same `Top > Sub` path as in `Coverage_Map.md`, so the case lands in the right place.
 - Import steps (you do it, Claude does not touch TestRail): `03_TestRail/README.md` → "Manual import". Save the field mapping as a template once.
-- TestRail CSV import **creates** cases; it does not update old ones. For `Update` rows edit the case by hand using the Delta text.
+- TestRail CSV import **creates** cases; it does not update old ones. For `Update` rows edit the case by hand using the text of the Update file.
 - After import (or every few weeks): export the suite again → replace the file in `raw_export/` → re-run `build_index.py`. Otherwise Claude checks coverage against an old picture.
 - Mark new cases for not-yet-released features with a run-set / label of your choice (for example a run set called `Feature (until released)`) and move them to regression after the PROD release.
 
@@ -263,8 +263,8 @@ One stage = one chat. Every stage ends with **"Close stage"** — Claude then ru
 
 | Chat | Start text (you write) | What Claude does |
 |---|---|---|
-| **1. Preparation** (Sonnet) | `KEY-123 Short_Name` + Jira text (section 8). Then: *"Analyse the task, check coverage in TestRail, prepare the checklist / test cases and mark the smoke cases."* Afterwards clarifications and fixes, then **Close stage** | intake (folder, INPUT, STATUS, index) → skill `test-cases`: Reuse / Update / New → `*_Test_Cases.xlsx` / checklist + `*_TestRail_Delta.csv` with the smoke cases marked |
-| **2. Test on INT** (Sonnet) | *"KEY-123 — run the checklist on INT via env-runner. Smoke first. Data: products from category …, payment …, guest / logged in …"*. After the run: *"From the RUN log prepare bug drafts (with duplicate search), the QA comment and the TestRail Delta."* Then **Close stage** | `env-runner` (smoke first, evidence per Pass) → `run-auditor` on `RUN_*.md` → `BUG_*.md`, `COMMENT_*.md`, Delta |
+| **1. Preparation** (Sonnet) | `KEY-123 Short_Name` + Jira text (section 8). Then: *"Analyse the task, check coverage in TestRail, prepare the checklist / test cases and mark the smoke cases."* Afterwards clarifications and fixes, then **Close stage** | intake (folder, INPUT, STATUS, index) → skill `test-cases`: Reuse / Update / New → `*_Test_Cases.xlsx` / checklist + `*_TestRail_New.csv` / `*_Update.csv` with the smoke cases marked |
+| **2. Test on INT** (Sonnet) | *"KEY-123 — run the checklist on INT via env-runner. Smoke first. Data: products from category …, payment …, guest / logged in …"*. After the run: *"From the RUN log prepare bug drafts (with duplicate search), the QA comment and the TestRail New / Update files."* Then **Close stage** | `env-runner` (smoke first, evidence per Pass) → `run-auditor` on `RUN_*.md` → `BUG_*.md`, `COMMENT_*.md`, New / Update files |
 | **3. STG / retest** (Sonnet) | *"KEY-123 — run on STG via env-runner the checklist tested on INT, with the data from the RUN log. Verify the fixes of the open bugs."* Then: *"Prepare the QA comment for the result."* Then **Close stage** | `env-runner` on STG → fixes verified → `COMMENT_*.md` → wrap-up |
 
 Other requests (same idea, one line each):
@@ -299,7 +299,7 @@ Other requests (same idea, one line each):
 | Claude reads huge files, tokens vanish | "Never read" section missing the file, or routing table too vague. Add the file to section 3, add a row to section 2 |
 | Skill does not fire | `description` too generic. Rewrite as "use before / when ..." with the task words you actually use |
 | Skill or agent points to a missing file | Folder renamed. `grep -rn "<old path>" CLAUDE.md .claude 00_Templates` and fix all copies |
-| Delta imports with garbled text / broken columns | Not UTF-8 BOM, wrong delimiter, or column names differ from the mapping. Re-check README "Import column order" |
+| CSV imports with garbled text / broken columns | Not UTF-8 BOM, wrong delimiter, or column names differ from the mapping. Re-check README "Import column order" |
 | Claude says a case "does not exist" in TestRail | Export is old, or the case sits under a different section. Re-export, rebuild the index, grep by keyword not title |
 | Claude invents Jira details | The Jira text was not pasted in the first message. Paste it in the chat; keep rule 1a in `CLAUDE.md` |
 | Agents / skills differ between `.claude/` and `00_Templates/Claude_Setup/` | Pick one source of truth and copy to the other after every edit (`check_setup.sh` reports it) |

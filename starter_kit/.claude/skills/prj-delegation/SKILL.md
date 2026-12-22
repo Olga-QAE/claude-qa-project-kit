@@ -6,6 +6,7 @@ description: "PRJ QA: use before delegating work to a subagent — which model (
 
 The main session model is chosen by the user. Role prompts live in `.claude/agents/prj-*.md` (real subagents in Claude Code).
 In an app without custom subagents: pass the `model` below to the Agent tool and paste the body of the role file into the prompt.
+The `tools` / `disallowedTools` lines of the role file are **not enforced** this way: copy them into the prompt as "Use only: ...", and remember this is an instruction, not a technical lock.
 
 | Model | Use for | Subagent |
 |---|---|---|
@@ -23,7 +24,7 @@ test data, run-log path (default `RUN_PRJ-XXX_<ENV>_<DD-MM>.md` in the task fold
 It returns ≤ 20 lines. Then, before any conclusion or QA comment: run `prj-run-auditor` on the log. Not proven = not tested: re-check or list as open.
 
 ## Bug reports → duplicates first
-No Jira connection. Check: `grep -ril "<keyword>" 02_Tasks/*/BUG_*` and the TestRail index; ask the user to paste Jira search
+Check (and search Jira directly if CLAUDE.md section 0 lists it as connected): `grep -ril "<keyword>" 02_Tasks/*/BUG_*` and the TestRail index; ask the user to paste Jira search
 results for 2–3 keywords if needed. Pass the matches to `prj-qa-writer`; it lists them in Notes (`Possible duplicates: ...`).
 
 ## Handoff rules

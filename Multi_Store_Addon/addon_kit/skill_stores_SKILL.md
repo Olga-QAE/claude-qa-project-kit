@@ -32,7 +32,7 @@ Regression of critical flows: smoke on every store before a release.
 ## 4. Writing cases
 - Common logic: one case with `{STORE}` in Test Data; a short `Store variants` table (Store | Test Data | Expected difference) for what differs.
 - Store-specific behaviour: a separate case with `[<STORE>]` in the title. No tag = Common.
-- Test cases file gets a `Store` column (Common or a store code); the Delta keeps the tag in the title.
+- Test cases file gets a `Store` column (Common or a store code); the New / Update files keep the tag in the title.
 
 ## 5. Running
 - One `env-runner` call per store x environment (skill `{{PFX}}-delegation`). Reference store first.

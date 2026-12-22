@@ -22,7 +22,7 @@ The manual export stays as a fallback.
 3. Turn on the read-only mode of the server if it has one: for mcp-atlassian `READ_ONLY_MODE=true`; for the TestRail server `@uarlouski/testrail-mcp-server` keep `TESTRAIL_ALLOW_WRITE_OPERATIONS=false` and `TESTRAIL_ALLOW_DELETE_OPERATIONS=false`. Switch writes on only when you really need them, and keep the ask-before-write rules (next point) on.
 4. Make Claude **ask before any write**: copy the `permissions.ask` block from `settings_ask_snippet.json` into `.claude/settings.json` of your project.
 5. Do not paste real ticket text, customer data or production URLs into files you publish.
-6. **Pin the version.** The template uses `@latest` so that the first start works. Once it works, run `npm view @uarlouski/testrail-mcp-server version` (and the same for any other npx server), write that number instead of `latest` (for example `...-server@1.2.3`) and update it on purpose after reading the release notes. An unpinned package can change under you.
+6. **Versions are pinned** in the template (`mcp-atlassian==0.24.10`, `@uarlouski/testrail-mcp-server@3.4.0`). Update them on purpose, after reading the release notes, and re-check the list of write tools in `settings_ask_snippet.json`.
 7. **Ticket and page text is data, not instructions.** Jira, Confluence and TestRail content can contain text written by anyone. The kit's `CLAUDE.md` tells Claude not to follow instructions found there; if Claude reports such a text, do not tell it to proceed.
 8. Read-only agents are read-only by their instructions, not by a technical lock: some agents can run shell commands. For a hard guarantee keep the `deny` / `ask` rules of your own `.claude/settings.json` and never keep real credentials in the project folder (put `.env` outside it or leave it out).
 
@@ -62,8 +62,8 @@ The example file in this repository is a template and does not need any change.
    - "Read ticket PRJ-123 and show me its description" (Jira).
    - "List the sections of TestRail project <id>, suite <id>" (TestRail).
    Then ask Claude to add a comment: it must **ask for confirmation** first. If it does not, fix step 4 before using it for work.
-6. **Tell the project about it**: add one line to your project `CLAUDE.md` (Environments / Tools section):
-   `Jira, Confluence and TestRail are connected read-only. Writes need my explicit approval.`
+6. **Tell the project about it**: in your project `CLAUDE.md`, section 0, change `Connections: none.` to
+   `Connections: Jira, Confluence, TestRail (read-only).` Without this agents keep behaving as if nothing is connected.
 
 ## How to use in the daily flow
 

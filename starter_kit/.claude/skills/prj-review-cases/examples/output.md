@@ -28,7 +28,7 @@ Problem: only one invalid input. Missing: empty field, lower-case code (comment 
 Fix: Add a short data-driven case with these inputs and the exact error text.
 
 ### F5 · C9 TestRail · Minor
-Where: Delta file
+Where: New / Update files
 Problem: all cases are New without a coverage check of existing promo cases.
 Fix: Search `Case_Index.tsv` for "promo" / "coupon" and mark Reuse or Update where a case exists.
 

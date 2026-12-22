@@ -55,7 +55,7 @@ Conclusions that held up in practice:
 
 ## 4. Token-saving rules for `CLAUDE.md`
 
-1. Jira / Confluence: only the current description / page body, no history and no comments.
+1. Jira / Confluence: the current description / page body and the last 5 comments; older agreed decisions are kept in `STATUS.md`; no change history.
 2. Browser: do not load the full DOM; use `find` / text / JS; screenshots only for visuals; `browser_batch`; from console and Network only 4xx/5xx; long runs go to the subagent.
 3. Large JSON / tables go to a file, only the summary to the chat.
 4. `grep -n` / line ranges instead of whole files.
