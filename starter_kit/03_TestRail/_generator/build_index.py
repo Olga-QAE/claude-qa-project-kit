@@ -7,7 +7,7 @@ import argparse, collections, csv, os, re, sys
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # always the 03_TestRail folder
 
 ap = argparse.ArgumentParser()
-ap.add_argument('src'); ap.add_argument('--ticket-regex', default=r'[A-Z][A-Z0-9]+-\d+')
+ap.add_argument('src'); ap.add_argument('--ticket-regex', default=r'[A-Z][A-Z0-9_]+-\d+')
 ap.add_argument('--section-col', default=None); ap.add_argument('--sheet', default=None)
 a = ap.parse_args()
 

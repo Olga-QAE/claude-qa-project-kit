@@ -19,6 +19,20 @@ else
   add "MISSING: .claude/setup.info (created by init_project.sh)"
 fi
 
+# 0b. security settings: the deny rules that keep Claude away from .env and other secrets must exist
+if [ -f .claude/settings.json ]; then
+  sec=$(python3 -I -c 'import json, sys
+try:
+    deny = json.load(open(".claude/settings.json", encoding="utf-8"))["permissions"]["deny"]
+    assert isinstance(deny, list)
+except Exception as e:
+    print("unreadable, or no permissions.deny list (" + type(e).__name__ + ")"); sys.exit(0)
+if not any(".env" in str(x) for x in deny): print("no deny rule for .env files")' 2>/dev/null)
+  [ -n "$sec" ] && add "SECURITY SETTINGS: .claude/settings.json: $sec (copy the file from the kit's starter_kit/.claude/)"
+else
+  add "MISSING: .claude/settings.json (the deny rules that keep Claude away from .env and secrets; copy it from the kit's starter_kit/.claude/)"
+fi
+
 # 1. unfilled setup markers (two at-signs followed by a capital letter)
 m=$(grep -rnIoE --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh --exclude='.env*' '@@[A-Z_]+@@|@@FILL:[^@]*@@|@@[A-Z]' CLAUDE.md AGENTS.md README.md .claude 00_Templates 01_Knowledge_Base 02_Tasks 03_TestRail/README.md 2>/dev/null | cut -c1-170)
 if [ -n "$m" ]; then add "UNFILLED MARKERS ($(echo "$m" | wc -l | tr -d ' ')) — replace each with your real value:"; out+="$m"$'\n'; fi

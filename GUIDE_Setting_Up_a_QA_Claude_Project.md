@@ -294,7 +294,7 @@ The kit has no login mechanism on purpose: `.env` files are denied for reading a
 
 ## 10. Checklist: is the project set up correctly?
 
-- [ ] `bash check_setup.sh` prints `SETUP OK` (no `@@` markers left, agent / skill names match files and start with your prefix, `.claude/` and `00_Templates/Claude_Setup/` in sync); no credentials anywhere.
+- [ ] `bash check_setup.sh` prints `SETUP OK` (no `@@` markers left, `.claude/settings.json` exists with its `.env` deny rules, agent / skill names match files and start with your prefix, `.claude/` and `00_Templates/Claude_Setup/` in sync); no credentials anywhere.
 - [ ] `.claude/settings.json` denies `.env`, `node_modules`, `_Archive_old_versions`.
 - [ ] Every skill folder has `SKILL.md` with `name` and `description`; installed in your Claude app (5.3).
 - [ ] Every agent file: `name` = file name; `model` set; read-only agents have no Write/Edit.

@@ -139,6 +139,35 @@ class CheckSetupTests(Tmp):
             self.assertNotIn("BAD .claude/setup.info", out)
             self.assertNotIn("TEMPLATE LEFTOVERS", out)
 
+    def filled(self, name):
+        target, r = self.init(name)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for dirpath, _, files in os.walk(target):
+            for f in files:
+                p = os.path.join(dirpath, f)
+                if f.endswith((".md", ".json")):
+                    text = read(p)
+                    write(p, re.sub(r"@@[A-Za-z_:][^@\n]*@@", "x", text))
+        return target
+
+    def test_missing_or_weak_security_settings_fail_the_check(self):
+        target = self.filled("sec")
+        self.assertEqual(self.check(target).returncode, 0, self.check(target).stdout)
+        path = os.path.join(target, ".claude", "settings.json")
+        original = read(path)
+        write(path, '{"permissions": {"deny": ["Read(./node_modules/**)"]}}')
+        r = self.check(target)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("SECURITY SETTINGS", r.stdout)
+        write(path, "not json")
+        self.assertEqual(self.check(target).returncode, 1)
+        os.remove(path)
+        r = self.check(target)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("MISSING: .claude/settings.json", r.stdout)
+        write(path, original)
+        self.assertEqual(self.check(target).returncode, 0)
+
     def test_template_placeholders_are_rejected(self):
         self.assertNotEqual(self.init("r", key="PRJ", prefix="acme")[1].returncode, 0)
         self.assertNotEqual(self.init("r2", key="ACME", prefix="prj")[1].returncode, 0)
@@ -173,6 +202,11 @@ class BuildIndexTests(Tmp):
         lines = self.index_lines()
         self.assertEqual(len(lines), 2)
         self.assertTrue(all(len(l.split("\t")) == 6 for l in lines), lines)
+
+    def test_ticket_key_with_underscore_is_kept(self):
+        r = self.build([("C1", "Login", "Auth", "High", "QA_TEST-123")])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("QA_TEST-123", self.index_lines()[1].split("\t"))
 
     def test_empty_rows_are_not_cases(self):
         r = self.build([("C1", "Real", "S", "High", ""), ("", "", "", "", "")])
@@ -221,6 +255,11 @@ class ShowCaseTests(Tmp):
 
 
 class TemplateTests(unittest.TestCase):
+    def test_repository_gitignore_covers_secrets(self):
+        lines = read(os.path.join(ROOT, ".gitignore")).splitlines()
+        for line in (".env", ".env.*", ".mcp.json", "claude_desktop_config.json", ".claude/settings.local.json", "*.har"):
+            self.assertIn(line, lines)
+
     def test_gitignore_skips_knowledge_base_and_tasks(self):
         text = read(os.path.join(KIT, "gitignore.template"))
         for line in ("01_Knowledge_Base/", "02_Tasks/", ".env"):
@@ -256,6 +295,22 @@ class MultiStoreTests(Tmp):
         self.assertIn("One codebase, 4 stores", registry)
         self.assertIn("Reference store: **S1**", read(os.path.join(project, "CLAUDE.md")))
         self.assertNotIn("Reference store: **S2**", read(os.path.join(project, "CLAUDE.md")))
+
+    def test_missing_reference_store_stops_before_writing(self):
+        project = os.path.join(self.tmp, "proj")
+        r = run(["bash", os.path.join(ROOT, "init_project.sh"), project, "ACME", "acme", "Acme"], env={"SETUP_ASSUME_YES": "1"})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.add(project, self.conf("a.conf", [("S1", True), ("S2", False)])).returncode, 0)
+        registry = os.path.join(project, "01_Knowledge_Base", "Stores", "_STORES.md")
+        claude = os.path.join(project, "CLAUDE.md")
+        before = (read(registry), read(claude))
+        conf = self.conf("b.conf", [("S2", True), ("S3", False)])
+        for extra in ([], ["--dry-run"]):
+            r = run([sys.executable, os.path.join(ROOT, "Multi_Store_Addon", "add_stores.py"), project, "--conf", conf] + extra)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertIn("reference store is S1", r.stderr)
+        self.assertEqual(before, (read(registry), read(claude)))
 
     def test_store_coverage_unknown_tag_and_failure(self):
         project = os.path.join(self.tmp, "proj")

@@ -82,6 +82,10 @@ if os.path.isfile(_reg_old):
                      'To change the reference store edit "Reference store" and the Role column in _STORES.md by hand, then run again.'
                      % (ref, _m.group(1), _m.group(1)))
         ref = _m.group(1)
+if ref not in [s['code'] for s in stores]:
+    die('the registry says the reference store is %s, but %s has no [store.%s] block. Nothing was written. Add that block back '
+        '(the reference store must stay in the list), or first change "Reference store" and the Role column in _STORES.md by hand.'
+        % (ref, a.conf, ref))
 
 
 # ---------- file helpers ----------

@@ -2,6 +2,22 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.2] - 2026-12-22
+
+### Fixed
+- `check_setup.sh` no longer prints `SETUP OK` when `.claude/settings.json` is missing, unreadable or has no deny rule for `.env` files.
+- TestRail index: the default ticket pattern accepts `_` in the project key (`QA_TEST-123` was stored as `TEST-123`), matching what `init_project.sh` allows.
+- Multi-store add-on: if the reference store of an earlier run is missing from the new `stores.conf`, the script now stops with a clear message before writing anything (it crashed with `StopIteration` at the end, also with `--dry-run`).
+
+### Security
+- The repository's own `.gitignore` also excludes `.env.*`, `.mcp.json`, `claude_desktop_config.json`, `.claude/settings.local.json` and `*.har`.
+
+### Known limits
+- `check_setup.sh` may flag a project name that itself contains the words `PRJ` or `prj-` as template leftovers.
+
+### Added
+- Tests for each fix (27 in total).
+
 ## [1.5.1] - 2026-12-22
 
 ### Security
