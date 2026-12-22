@@ -266,10 +266,22 @@ class ResultReliabilityTests(Tmp):
 
     def test_environment_url_format(self):
         target = self.project()
-        for value in ("not a url", "shop.example.com", ""):
+        for value in ("not a url", "shop.example.com", "", "https://", "https:///path", "https://:8080",
+                      "https://a.example.com:abc", "https://a.example.com, https://"):
             self.assertIn("BAD URL in CLAUDE.md, INT", self.url_report(target, value), value)
-        for value in ("https://a.example.com", "http://localhost:8080, https://b.example.com", "none"):
+        for value in ("https://a.example.com", "http://localhost:8080, https://b.example.com", "none",
+                      "http://127.0.0.1", "http://[::1]:8080/admin", "<https://a.example.com>",
+                      "[https://a.example.com](https://a.example.com)", "https://a.example.com (store A)"):
             self.assertNotIn("BAD URL", self.url_report(target, value), value)
+
+    def test_environment_rows_are_required(self):
+        target = self.project()
+        path = os.path.join(target, "CLAUDE.md")
+        original = read(path)
+        for env in ("INT", "STG", "PROD"):
+            write(path, re.sub(r"(?m)^\| %s \|.*\n" % env, "", original))
+            out = run(["bash", "check_setup.sh"], cwd=target).stdout
+            self.assertIn("MISSING in CLAUDE.md: the %s row" % env, out)
 
     def test_missing_backup_copies_are_reported(self):
         target = self.project()

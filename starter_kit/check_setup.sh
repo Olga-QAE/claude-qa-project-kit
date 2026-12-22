@@ -45,18 +45,49 @@ fi
 m=$(grep -rnIoE --exclude-dir=Claude_Setup --exclude=SETUP_TODO.md --exclude=check_setup.sh --exclude='.env*' '@@[A-Z_]+@@|@@FILL:[^@]*@@|@@[A-Z]' CLAUDE.md AGENTS.md README.md .claude 00_Templates 01_Knowledge_Base 02_Tasks 03_TestRail/README.md 2>/dev/null | cut -c1-170)
 if [ -n "$m" ]; then add "UNFILLED MARKERS ($(echo "$m" | wc -l | tr -d ' ')) — replace each with your real value:"; out+="$m"$'\n'; fi
 
-# 1b. environment URLs in CLAUDE.md (table rows INT / STG / PROD): http(s):// or an explicit "none"
+# 1b. environment table in CLAUDE.md: rows INT, STG and PROD must exist; a cell holds http(s) URL(s) with a host, or none.
+#     Fail closed: only the explicit answer OK passes.
 if [ -f CLAUDE.md ]; then
-  while IFS='|' read -r _ envname front admin _; do
-    envname=$(printf '%s' "$envname" | tr -d ' ')
-    for cell in "$front" "$admin"; do
-      v=$(printf '%s' "$cell" | sed -e 's/^ *//' -e 's/ *$//')
-      case "$v" in
-        *@@*|*http://*|*https://*|"—"|"-"|[Nn]one|[Nn]/[Aa]) ;;
-        *) add "BAD URL in CLAUDE.md, $envname: '$v' (use http:// or https://, or write none)";;
-      esac
-    done
-  done < <(grep -E '^\| *(INT|STG|PROD) *\|' CLAUDE.md)
+  env_out=$(python3 -I -c 'import re, sys
+from urllib.parse import urlsplit
+
+def good(url):
+    if "[" not in url:
+        url = url.split("]")[0]
+    try:
+        parts = urlsplit(url.rstrip("*_"))
+        parts.port
+        host = parts.hostname or ""
+    except ValueError:
+        return False
+    return ":" in host or re.match(r"^(?:[\w-]+\.)*[\w-]+\.?$", host) is not None
+
+def say(line):
+    sys.stdout.buffer.write((line + "\n").encode("utf-8"))
+
+text = open("CLAUDE.md", encoding="utf-8", errors="replace").read()
+found = 0
+for env in ("INT", "STG", "PROD"):
+    rows = re.findall(r"^\|[ \t*]*" + env + r"[ \t*]*\|(.*)$", text, re.M)
+    if not rows:
+        say("MISSING in CLAUDE.md: the " + env + " row of the Environments table (keep it; write none if there is no such environment)")
+        found += 1
+    for row in rows:
+        for cell in row.split("|")[:2]:
+            value = cell.strip()
+            if "@@" in value or value in ("\u2014", "-") or value.lower() in ("none", "n/a"):
+                continue
+            urls = re.findall(r"https?://[^\s,;|<>()\x60\x22\x27]*", value, re.I)
+            if not urls or not all(good(u) for u in urls):
+                say("BAD URL in CLAUDE.md, " + env + ": \x27" + value + "\x27 (use http:// or https:// with a host name, or write none)")
+                found += 1
+if not found:
+    say("OK")' 2>/dev/null)
+  case "$env_out" in
+    OK) ;;
+    "") add "ENVIRONMENTS: the table in CLAUDE.md was NOT checked: python3 is missing or does not run";;
+    *)  while IFS= read -r line; do add "$line"; done <<< "$env_out";;
+  esac
 fi
 
 # 2. template leftovers (the generic project name / prefix must be gone). Whole words only, so a real key such as

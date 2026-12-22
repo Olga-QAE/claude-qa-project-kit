@@ -2,6 +2,15 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.7] - 2026-12-22
+
+### Fixed
+- `check_setup.sh` reports an environment URL without a host name (for example `https://`) and a missing INT, STG or PROD row in the `CLAUDE.md` table. Keep all three rows and write `none` for an environment you do not have.
+- The test-cases skill no longer says that a search for `C1` also shows `C10`.
+
+### Upgrading an existing project
+Copy `check_setup.sh` and the test-cases skill (also into `00_Templates/Claude_Setup/`) by hand.
+
 ## [1.5.6] - 2026-12-22
 
 ### Fixed

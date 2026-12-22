@@ -15,7 +15,7 @@ Nothing is added to TestRail by Claude — the user imports `PRJ-XXX_TestRail_Ne
 Folder: `03_TestRail/`. If the cases are written by subagent `prj-qa-writer`, skip this section: the subagent does it.
 1. `Coverage_Map.md` — do not read whole. Read the top (usage, conventions), then `grep -n -E -i "<PRJ-XXX|keyword|section>"` (-E is needed for `|`).
 2. `grep -E -i "<keyword|PRJ-XXX|section>" Case_Index.tsv` (columns: Section, Title, Priority, Type, Tickets, ID). Never load `raw_export/*` in full.
-   Open full steps only for the few matches: `python3 _generator/show_case.py raw_export/<file>.csv "<title>"`, or `--id C123` for exactly one ID (a plain search for `C1` also shows `C10`; `--id` does not). Never `grep -A`: steps span many lines and would be cut, which gives a false Reuse.
+   Open full steps only for the few matches: `python3 _generator/show_case.py raw_export/<file>.csv "<title>"`, or `--id C123` for exactly one ID (a text that equals an ID shows only that case, so `C1` does not also show `C10`; `--id` never searches titles). Never `grep -A`: steps span many lines and would be cut, which gives a false Reuse.
 3. Classify each planned case: **Reuse** (cite section + title / ID), **Update** (what changes), **New** (the gap).
    State the counts (Reuse N / Update N / New N).
 
