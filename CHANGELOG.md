@@ -2,6 +2,14 @@
 
 All notable changes to this project are listed here, newest first.
 
+## [1.5.8] - 2026-12-30
+
+### Added
+- `CLAUDE.md` template: section "Safe file writes" (no scripts in shared `/tmp`, stop on the first error, a copy before each change, one writer for shared files). These are instructions for Claude, not an enforced block.
+
+### Upgrading an existing project
+Copy the "Safe file writes" section into your project's `CLAUDE.md` by hand.
+
 ## [1.5.7] - 2026-12-22
 
 ### Fixed

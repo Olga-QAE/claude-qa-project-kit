@@ -133,3 +133,14 @@ Credentials are never written into docs or chat and are never kept in this folde
 3. Large JSON / tables: never into the chat. Save to `.md`, give a short summary.
 4. Prefer `grep -n` / `head` / line ranges over whole files; list folders before opening files.
 5. Update `STATUS.md` / `_TASKS_INDEX.md` with targeted edits, not full rewrites.
+
+## 7. Safe file writes
+
+- No script files in shared `/tmp`. Run inline (`python3 - <<'EOF'`), or in a new `mktemp -d` folder.
+- Start multi-line commands with `set -euo pipefail`; never run a script whose creation was not confirmed.
+- Before changing an existing file, copy it to `_Archive_old_versions/pre-edit/<name>_<YYYY-MM-DD_HHMMSS>.<ext>`.
+  Before delegating an edit to a subagent without a shell, make the copy yourself.
+- Edit scripts must stop if the change is already applied or the anchor is not found exactly once.
+- Never rewrite a whole existing file without reading its current content first.
+- `_TASKS_INDEX.md`, `STATUS.md` and `_KB_MAP.md` can be shared between chats: re-read right before editing, then verify.
+- Only one chat at a time writes to these files. If another chat may be working on them, ask me before editing.
