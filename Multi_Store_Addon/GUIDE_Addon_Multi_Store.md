@@ -36,9 +36,9 @@ One `[store.CODE]` block per store, plus `[common]` for the shared admin URLs.
 
 | Key | Example | Used for |
 |---|---|---|
-| block name `[store.CODE]` | `[store.FI]` | CODE = 2-6 capital letters or digits. Becomes the tag `[FI]` |
+| block name `[store.CODE]` | `[store.GB]` | CODE = 2-6 capital letters or digits. Becomes the tag `[GB]` |
 | `reference` | `yes` | Exactly one store. The others omit the key |
-| `name`, `locale`, `currency` | `Store One`, `fi-FI`, `EUR` | Registry and store file |
+| `name`, `locale`, `currency` | `Store One`, `en-GB`, `GBP` | Registry and store file |
 | `int_url`, `stg_url`, `prod_url` | `https://...` | Registry. Several URLs: comma separated |
 | `test_email` | `qa+s1NN@example.com` | `NN` = any number, a new one for every new account or order |
 | `payment`, `delivery`, `design` | `card, invoice` / `courier` / `own footer links` | Store differences table and the store file |
@@ -91,7 +91,7 @@ Reference store first. Reference smoke fails: stop, do not start other stores (s
 ## 6. Test cases and TestRail
 
 - Common case: one case, `{STORE}` in Test Data, plus a `Store variants` table (Store | Test Data | Expected difference).
-- Store-specific case: separate case with `[CODE]` in the title, e.g. `[PROJ-123-01][SE] Cart total in SEK`.
+- Store-specific case: separate case with `[CODE]` in the title, e.g. `[PROJ-123-01][DE] Cart total in EUR`.
 - The cases file gets a `Store` column (Common or code). The TestRail New / Update files keep the tag, so TestRail needs no new fields and no new project.
 - Existing TestRail cases without a tag stay Common. Tag a case only when it is really store-specific. After a re-export: `build_index.py`, then `python3 _generator/store_coverage.py`. A store with no store-specific cases is flagged in `Store_Coverage.md` as a possible gap.
 

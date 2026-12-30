@@ -14,8 +14,8 @@ prod_admin_url =
 [store.S1]
 name        = Store One
 reference   = yes
-locale      = fi-FI
-currency    = EUR
+locale      = en-GB
+currency    = GBP
 int_url     = https://int.store1.example.com
 stg_url     = https://stg.store1.example.com
 prod_url    = https://www.store1.example.com
@@ -27,8 +27,8 @@ admin_scope = Store One / Store One View
 
 [store.S2]
 name        = Store Two
-locale      = sv-SE
-currency    = SEK
+locale      = de-DE
+currency    = EUR
 int_url     = https://int.store2.example.com
 stg_url     = https://stg.store2.example.com
 prod_url    = https://www.store2.example.com
@@ -40,7 +40,7 @@ admin_scope = Store Two / Store Two View
 
 [store.S3]
 name        = Store Three
-locale      = et-EE
+locale      = fr-FR
 currency    = EUR
 int_url     = https://int.store3.example.com
 stg_url     = https://stg.store3.example.com

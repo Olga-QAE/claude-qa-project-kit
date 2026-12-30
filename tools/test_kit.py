@@ -465,7 +465,7 @@ class MultiStoreTests(Tmp):
         path = os.path.join(self.tmp, name)
         parts = ["[common]\nint_admin_url = https://admin.example.com\n"]
         for code, ref in stores:
-            parts.append("[store.%s]\nname = Store %s\n%slocale = fi-FI\ncurrency = EUR\n" % (code, code, "reference = yes\n" if ref else ""))
+            parts.append("[store.%s]\nname = Store %s\n%slocale = en-GB\ncurrency = GBP\n" % (code, code, "reference = yes\n" if ref else ""))
         write(path, "\n".join(parts))
         return path
 
